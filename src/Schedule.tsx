@@ -205,17 +205,11 @@ export function Schedule({ date }: { date: string }) {
   const [newGoal, setNewGoal] = useState('');
   const [message, setMessage] = useState('');
   const [syncReady, setSyncReady] = useState(true);
-  const [reminders, setReminders] = useState(store.get('daymark-reminders') === 'yes');
-  const [clock, setClock] = useState(() => new Date());
-  useEffect(() => { const id = window.setInterval(() => setClock(new Date()), 30_000); return () => window.clearInterval(id); }, []);
   const blocks = validBlocks(templates[record.mode]).filter(b => b.kind === 'study' || b.kind === 'stack');
   const completed = blocks.filter(b => record.completed.includes(b.id)).length;
   const progress = blocks.length ? Math.round(100 * completed / blocks.length) : 0;
   const remaining = useMemo(() => blocks.find(b => !record.completed.includes(b.id)), [blocks, record.completed]);
-  const nowMinutes = clock.getHours() * 60 + clock.getMinutes();
-  const current = blocks.filter(b => { const [h, m] = b.starts.split(':').map(Number); return h * 60 + m <= nowMinutes; }).at(-1);
-  const activeBlock = date === isoToday() && nowMinutes < 23 * 60 && current && !record.completed.includes(current.id) ? current : null;
-  const upcomingBlock = blocks.find(b => { const [h, m] = b.starts.split(':').map(Number); return h * 60 + m > nowMinutes; });
+
 
   useEffect(() => {
     let alive = true;
@@ -279,22 +273,6 @@ export function Schedule({ date }: { date: string }) {
       if (upcoming) notify(`Checked ✓ · Next: ${upcoming.time} — ${upcoming.title}`);
     }
   }
-  async function enableNotifications() {
-    if (!('Notification' in window)) { setMessage('This browser does not support notifications. Try installing Daymark from Android Chrome.'); return; }
-    const permission = await Notification.requestPermission();
-    if (permission === 'granted') { store.set('daymark-reminders', 'yes'); setReminders(true); window.dispatchEvent(new Event('daymark-schedule-changed')); setMessage('Reminders enabled on this device while Daymark is running. Android may still allow dismissal.'); }
-    else setMessage('Notification permission was not granted. You can still use the schedule.');
-  }
-  async function testNotification() {
-    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') { setMessage('Enable browser notifications first, then try the test.'); return; }
-    try {
-      if ('serviceWorker' in navigator && import.meta.env.PROD) {
-        const registration = await navigator.serviceWorker.ready;
-        await registration.showNotification('Daymark reminders are ready ✓', { body: 'Your fixed timetable will remind you when the next activity starts.', icon: '/icon-192.png', tag: 'daymark-test', requireInteraction: true });
-      } else new Notification('Daymark reminders are ready ✓', { body: 'Your timetable notifications are enabled.', icon: '/icon-192.png', tag: 'daymark-test', requireInteraction: true });
-      setMessage('Test reminder sent. Check your browser and device notification settings if it did not appear.');
-    } catch { setMessage('The browser could not display the test. Check site notification permission and device settings.'); }
-  }
 
   return <section className="schedule-page">
     <div className="schedule-toolbar panel">
@@ -303,21 +281,13 @@ export function Schedule({ date }: { date: string }) {
         <button className={record.mode === 'home' ? 'active' : ''} onClick={() => { if (record.mode !== 'home') void persist({ ...record, mode: 'home', completed: [] }); }}>⌂ Home day</button>
         <button className={record.mode === 'college' ? 'active' : ''} onClick={() => { if (record.mode !== 'college') void persist({ ...record, mode: 'college', completed: [] }); }}>▤ College day</button>
       </div>
-      <div className="reminder-controls">
-        <div><b>🔔 Routine reminders</b><span>{reminders ? 'Enabled on this device' : 'Currently off'} · Fixed tasks only</span><small>{date === isoToday() && upcomingBlock ? `Next: ${upcomingBlock.starts} · ${upcomingBlock.title}` : 'Each routine block has its own start-time reminder.'}</small></div>
-        {reminders ? <button className="chip" onClick={() => { store.set('daymark-reminders', 'no'); setReminders(false); window.dispatchEvent(new Event('daymark-schedule-changed')); }}>Turn off</button> : <button className="btn" onClick={() => void enableNotifications()}>Enable reminders</button>}
-        <button className="chip" onClick={() => void testNotification()}>Send test</button>
-      </div>
-      <p className="reminder-hint">Notifications work while Daymark is running. To receive reliable alerts when it is closed, a separate web-push backend is required; your phone may allow notifications to be dismissed.</p>
     </div>
-    <div className="daily-workspace"><article className="panel focus-plan"><div className="focus-plan-head"><div><p className="kicker">01 · YOUR DAILY ANCHORS</p><h2>Show up for yourself.</h2><p>Keep your essentials simple. You can adjust your day whenever plans change.</p></div></div>
-      <div className="daily-anchors">{[['daily-english', 'English speaking', 'Speak, listen or practise aloud'], ['daily-workout', 'Workout', 'Move in a way that works for you']].map(([id, title, hint]) => <label className="anchor-row" key={id}><input type="checkbox" checked={record.completed.includes(id)} onChange={e => void persist({ ...record, completed: e.target.checked ? [...record.completed, id] : record.completed.filter(x => x !== id) })}/><span><strong>{title}</strong><small>{hint}</small></span></label>)}</div>
+    <div className="daily-workspace"><article className="panel focus-plan">
       <div className="focus-plan-head"><div><p className="kicker">02 · CHOOSE YOUR FOCUS</p><h2>Three things that matter.</h2><p>Choose up to three meaningful priorities. Progress counts, even if your day changes.</p></div><span>{record.targets.filter(t => t.done).length} / {record.targets.length} done</span></div>
       <form className="priority-simple" onSubmit={e => { e.preventDefault(); if (!newGoal.trim() || record.targets.length >= 3) return; void persist({ ...record, targets: [...record.targets, { title: newGoal.trim(), done: false }] }); setNewGoal(''); }}><input aria-label="New daily priority" placeholder="What would make today meaningful?" value={newGoal} onChange={e => setNewGoal(e.target.value)} required disabled={record.targets.length >= 3}/><button className="btn" disabled={record.targets.length >= 3}>+ Add priority</button></form>
       <div className="priority-list">{record.targets.map((t, i) => <div className={`priority-item ${t.done ? 'is-finished' : ''}`} key={i}><input aria-label={`Complete ${t.title}`} type="checkbox" checked={t.done} onChange={() => void persist({ ...record, targets: record.targets.map((x, ix) => ix === i ? { ...x, done: !x.done } : x) })}/><div><b>{t.title}</b></div><button className="plain" aria-label={`Remove ${t.title}`} onClick={() => void persist({ ...record, targets: record.targets.filter((_, ix) => ix !== i) })}>×</button></div>)}</div>{!record.targets.length && <p className="priority-empty">✦ Start small. One priority is enough.</p>}
     </article>
     <section className="optional-routine"><header className="routine-intro"><small>03 · YOUR STUDY WINDOWS</small><h2>Time to go deeper.</h2><p>Use these study windows as a guide. When practicals or life interrupt, adjust and pick up again.</p></header>
-    {activeBlock && <div className="schedule-now" role="status"><span className="schedule-now-dot"/><div><small>SUGGESTED NOW · {displayTime(activeBlock)}</small><b>{activeBlock.title}</b><span>Use this as a guide, and adjust when you need to.</span></div><button className="btn" onClick={() => toggleBlock(activeBlock, true)}>Mark done ✓</button></div>}
     <div className="routine-manage-bar"><div><b>My routine</b><p>Only you can see and change the timetable saved to your account.</p></div><button className="chip on" onClick={() => { setEditingRoutine(v => !v); setEditBlockId(null); }}>{editingRoutine ? 'Close editor' : '✎ Edit my routine'}</button></div>
     {editingRoutine && <section className="panel routine-editor">
       <div className="schedule-section-heading"><h2>{editBlockId ? 'Edit this activity' : 'Add an activity'}</h2><span>{record.mode === 'home' ? 'Home day' : 'College day'}</span></div>

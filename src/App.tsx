@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { clearDayHistory, getReflection, listOwned, saveReflection } from './lib/api';
+import { clearMyData, clearDayHistory, getReflection, listOwned, saveReflection, saveOwned, removeOwned } from './lib/api';
 import { isoToday } from './lib/planning';
 import { isConfigured, supabase } from './lib/supabase';
 import type { Reflection } from './lib/types';
@@ -17,9 +17,8 @@ import { Search } from './Search';
 import { Title, Toaster } from './ui';
 import { Weekly } from './Weekly';
 import { VisionBoard } from './VisionBoard';
-import { INTENTIONS, failure, greeting, longDate, parse, shift, shortDate, store } from './util';
+import { failure, greeting, longDate, parse, shift, shortDate, store } from './util';
 import type { Page } from './util';
-import { QUOTES } from './quotes';
 
 type Theme = 'light' | 'dark';
 
@@ -107,7 +106,6 @@ function Layout({ userId, userName, theme, setTheme }: { userId: string; userNam
 
 function Today({ startDate, onGo, userName }: { startDate: string; onGo: (page: Page) => void; userName: string }) {
   const [date, setDate] = useState(startDate);
-  const [quote] = useState(() => QUOTES[Math.floor(Math.random() * QUOTES.length)]);
   const today = isoToday();
   const [activity, setActivity] = useState<Set<string>>(new Set());
   useEffect(() => {
@@ -122,21 +120,12 @@ function Today({ startDate, onGo, userName }: { startDate: string; onGo: (page: 
   const heading = date === today ? `${greeting()}, ${userName}.` : date < today ? 'Looking back.' : 'Planning ahead.';
   return <section className="today-redesign">
     <header className="hero"><div><p className="kicker">{longDate(date)}</p><h1>{heading}</h1><span>A little focus. A meaningful day.</span></div><div className="hero-side"><span className="chip on">✦ Plan · Study · Reflect</span><div className="datenav"><button onClick={() => setDate(shift(date, -1))} aria-label="Previous day">‹</button><input type="date" value={date} onChange={e => setDate(e.target.value || today)}/><button onClick={() => setDate(shift(date, 1))} aria-label="Next day">›</button>{date !== today && <button className="today-btn" onClick={() => setDate(today)}>Today</button>}</div></div></header>
-    <section className="commitment-banner" aria-label="Your daily commitment">
-      <div className="commitment-content">
-        <span className="commitment-eyebrow"><span className="commitment-spark">✦</span> A PROMISE TO MYSELF</span>
-        <h2>{quote[0]}</h2>
-        <p>{quote[1]}</p>
-      </div>
-      <div className="commitment-mark" aria-hidden="true">✦<span>ONE DAY<br/>AT A TIME</span></div>
-    </section>
     <div className="streak-card"><span className="streak-flame" aria-hidden="true">✦</span><div><small>YOUR CONSISTENCY</small><strong>{streak} <span>day{streak === 1 ? '' : 's'} in a row</span></strong><p>{streak ? 'Keep showing up for yourself.' : 'Make today the start of something great.'}</p></div><span className="streak-end">ONE DAY AT A TIME ↗</span></div>
     <div className="strip">{week.map(d => <button key={d} className={`day ${d === date ? 'on' : ''}`} onClick={() => setDate(d)}><small>{parse(d).toLocaleDateString(undefined, { weekday: 'short' })}</small><b>{parse(d).getDate()}</b>{activity.has(d) && <i aria-label="Activity recorded"/>}</button>)}</div>
     {date < today && <p>Past days are read-only.</p>}
     <fieldset disabled={date < today} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
     <Schedule date={date}/>
     <ReadingShelf/>
-    <article className="intention compact-intention"><span>✦</span><div><p className="kicker">A thought for today</p><h3>{INTENTIONS[parse(date).getDate() % INTENTIONS.length]}</h3></div></article>
     <DailyReflection date={date} onSaved={() => undefined}/>
     <VisionBoard date={date}/>
     </fieldset>
@@ -144,44 +133,37 @@ function Today({ startDate, onGo, userName }: { startDate: string; onGo: (page: 
   </section>;
 }
 
-const READING = {
-  'Computer science': { intro: 'Build the foundations: how computers work, how software is designed, and how systems communicate.', items: [
-    ['START HERE · COURSE', 'Berkeley CS61C', 'Computer architecture, machine structures and low-level systems.', 'https://cs61c.org/'],
-    ['FOUNDATIONS · COURSE', 'The Missing Semester', 'Practical command line, tools and version control from MIT.', 'https://missing.csail.mit.edu/'],
-    ['SYSTEMS · BLOG', 'Julia Evans', 'Friendly explanations of Linux, networking and debugging.', 'https://jvns.ca/'],
-    ['ARCHITECTURE · BLOG', 'Martin Fowler', 'Software design, refactoring and architecture.', 'https://martinfowler.com/'],
-    ['INFRASTRUCTURE · BLOG', 'Cloudflare', 'Networking, security and the internet in practice.', 'https://blog.cloudflare.com/'],
-    ['ENGINEERING · BLOG', 'GitHub Engineering', 'How developer platforms and production systems are built.', 'https://github.blog/engineering/'],
-    ['SCALE · BLOG', 'Netflix TechBlog', 'Production systems, reliability and engineering at scale.', 'https://netflixtechblog.com/'],
-  ] },
-  'AI': { intro: 'Start with practical learning, then explore research and the systems behind AI.', items: [
-    ['START HERE · COURSE', 'fast.ai', 'Learn deep learning by building working models.', 'https://course.fast.ai/'],
-    ['FOUNDATIONS · COURSE', 'Google ML Crash Course', 'Interactive lessons and exercises on machine learning fundamentals.', 'https://developers.google.com/machine-learning/crash-course'],
-    ['RESEARCH · BLOG', 'Google Research', 'Research across machine learning and computer science.', 'https://research.google/blog/'],
-    ['DEEP DIVE · BLOG', 'Lil’Log', 'Detailed explanations of machine learning ideas.', 'https://lilianweng.github.io/'],
-    ['VISUAL · ARCHIVE', 'Distill', 'Visual, peer-reviewed machine learning explainers; publishing is on hiatus.', 'https://distill.pub/'],
-    ['INDUSTRY · NEWS', 'TechCrunch AI', 'News on AI companies, products and the industry.', 'https://techcrunch.com/category/artificial-intelligence/'],
-  ] },
-  'LLMs': { intro: 'Understand transformers, experiment with models, and learn how AI applications are built.', items: [
-    ['START HERE · COURSE', 'Hugging Face LLM Course', 'A guided path through transformers, inference and fine-tuning.', 'https://huggingface.co/learn/llm-course/'],
-    ['CLASSIC · EXPLAINER', 'The Illustrated Transformer', 'A visual introduction to transformer architecture.', 'https://jalammar.github.io/illustrated-transformer/'],
-    ['BUILD FROM SCRATCH · COURSE', 'Neural Networks: Zero to Hero', 'Andrej Karpathy builds neural networks and language models in code.', 'https://karpathy.ai/zero-to-hero.html'],
-    ['PRACTICAL · BLOG', 'Simon Willison', 'Hands-on LLM experiments, tools and software.', 'https://simonwillison.net/'],
-    ['ENGINEERING · BLOG', 'Anthropic Engineering', 'Building and evaluating AI systems and agents.', 'https://www.anthropic.com/engineering'],
-    ['SYSTEMS · BLOG', 'Chip Huyen', 'Practical thinking about production AI systems.', 'https://huyenchip.com/blog/'],
-  ] },
-  'Finance': { intro: 'Learn the fundamentals first, then explore businesses and markets with a critical eye.', items: [
-    ['START HERE · GUIDE', 'Investor.gov', 'Plain-language investing, risk and diversification basics; US-focused.', 'https://www.investor.gov/introduction-investing'],
-    ['INDIA · REGULATOR', 'SEBI Investor', 'Official education on Indian markets, funds and investor protection.', 'https://investor.sebi.gov.in/iematerial.html'],
-    ['INDIA · LESSONS', 'Zerodha Varsity', 'Free, structured lessons on markets and financial concepts.', 'https://zerodha.com/varsity/'],
-    ['VALUATION · COURSE', 'Aswath Damodaran', 'University resources on valuation and corporate finance.', 'https://pages.stern.nyu.edu/~adamodar/'],
-    ['BUSINESS · NEWS', 'TechCrunch', 'Technology companies, startups and business news.', 'https://techcrunch.com/'],
-  ] },
-} as const;
+type ReadingLink = { id: string; title: string; url: string; category: string };
 function ReadingShelf() {
-  const [section, setSection] = useState<keyof typeof READING>('Computer science');
-  const selected = READING[section];
-  return <section className="reading-shelf"><div className="reading-intro"><div><p className="kicker">YOUR LEARNING LIBRARY</p><h2>Curiosity, with direction.</h2><p>Choose a subject and explore one idea at a time. Understanding grows with practice.</p></div><span>READ · THINK · BUILD</span></div><div className="reading-tabs" role="group" aria-label="Reading subjects">{(Object.keys(READING) as (keyof typeof READING)[]).map(name => <button type="button" key={name} className={name === section ? 'active' : ''} aria-pressed={name === section} onClick={() => setSection(name)}>{name}</button>)}</div><div className="reading-section-head"><div><small>EXPLORE THE COLLECTION</small><h3>{section}</h3><p>{selected.intro}</p></div><span>{String(selected.items.length).padStart(2, '0')} SOURCES</span></div><div className="reading-grid">{selected.items.map(([category, name, description, url]) => <a className="reading-card" href={url} key={url} target="_blank" rel="noopener noreferrer"><div><small>{category}</small><span>↗</span></div><b>{name}</b><p>{description}</p><em>OPEN RESOURCE ↗</em></a>)}</div><p className="reading-note">✦ Read one useful piece, note the problem and how it works, then try it yourself.</p></section>;
+  const [links, setLinks] = useState<ReadingLink[]>([]);
+  const [title, setTitle] = useState('');
+  const [url, setUrl] = useState('');
+  const [category, setCategory] = useState('Computer science');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function load() { try { setLinks(await listOwned<ReadingLink>('reading_links')); setMessage(''); } catch (e) { setMessage(failure(e)); } }
+  useEffect(() => { void load(); }, []);
+  async function add(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    let address: URL;
+    try { address = new URL(url); if (!['http:', 'https:'].includes(address.protocol)) throw new Error(); }
+    catch { setMessage('Enter a valid http or https link.'); return; }
+    setBusy(true);
+    try { await saveOwned('reading_links', { title: title.trim(), url: address.href, category }); setTitle(''); setUrl(''); await load(); }
+    catch (e) { setMessage(failure(e)); } finally { setBusy(false); }
+  }
+  async function remove(id: string) { setBusy(true); try { await removeOwned('reading_links', id); await load(); } catch (e) { setMessage(failure(e)); } finally { setBusy(false); } }
+  async function clear() {
+    if (!window.confirm('Delete all links from your reading list?')) return;
+    setBusy(true); try { for (const link of links) await removeOwned('reading_links', link.id); await load(); } catch (e) { setMessage(failure(e)); await load(); } finally { setBusy(false); }
+  }
+  const categories = ['Computer science', 'AI', 'LLMs', 'Finance', 'Other'];
+  return <section className="reading-shelf"><div className="reading-intro"><div><p className="kicker">YOUR LEARNING LIBRARY</p><h2>Keep what helps you learn.</h2><p>Save useful blogs and resources in one place.</p></div></div>
+    <form className="reading-add" onSubmit={add}><label>Name<input value={title} onChange={e => setTitle(e.target.value)} required maxLength={150} placeholder="Resource name"/></label><label>Link<input type="url" value={url} onChange={e => setUrl(e.target.value)} required placeholder="https://"/></label><label>Subject<select value={category} onChange={e => setCategory(e.target.value)}>{categories.map(c => <option key={c}>{c}</option>)}</select></label><button className="btn" disabled={busy}>Add link</button></form>
+    {message && <p role="status">{message}</p>}{!links.length && <p className="reading-note">Your list is empty. Add your first useful resource above.</p>}
+    {categories.map(c => { const group = links.filter(l => l.category === c); return group.length ? <div key={c} className="reading-group"><h3>{c}</h3><div className="reading-grid">{group.map(link => <article className="reading-card" key={link.id}><a href={link.url} target="_blank" rel="noopener noreferrer"><b>{link.title}</b><p>Open resource ↗</p></a><button type="button" className="chip" disabled={busy} onClick={() => void remove(link.id)} aria-label={`Delete ${link.title}`}>Delete</button></article>)}</div></div> : null; })}
+    {links.length > 0 && <button className="chip" disabled={busy} onClick={() => void clear()}>Delete all links</button>}
+  </section>;
 }
 
 function DailyReflection({ date, onSaved }: { date: string; onSaved: () => void }) {
@@ -244,11 +226,18 @@ function Settings({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) => v
     catch (e) { setResetMessage(`Could not finish clearing history: ${e instanceof Error ? e.message : 'Please try again.'}`); }
     finally { setResetting(false); }
   }
+  async function resetAll() {
+    if (!window.confirm('Permanently delete all Daymark data for this signed-in account, including goals, books and files, expenses, routines, drawings, and reflections? Your sign-in will remain. This cannot be undone.')) return;
+    setResetting(true);
+    try { await clearMyData(); setResetMessage('All account data cleared.'); window.location.reload(); }
+    catch (e) { setResetMessage(`Reset stopped: ${failure(e)}. Some items may already have been deleted.`); }
+    finally { setResetting(false); }
+  }
   async function toggleNotifications() {
     if (enabled) { store.set('daymark-reminders', 'no'); setEnabled(false); }
     else if (!('Notification' in window)) setNotice('Notifications are not supported in this browser.');
     else { const permission = await Notification.requestPermission(); if (permission === 'granted') { store.set('daymark-reminders', 'yes'); setEnabled(true); setNotice(''); } else setNotice('Allow notifications in your browser settings to enable reminders.'); }
     window.dispatchEvent(new Event('daymark-schedule-changed'));
   }
-  return <section><Title eyebrow="Daymark" title="Settings" text="Make Daymark feel like yours."/><div className="settings"><article className="setting"><div><h3>Notifications</h3><p>Routine reminders while Daymark is open. {notice}</p></div><button className="chip" onClick={() => void toggleNotifications()}>{enabled ? 'Turn off' : 'Turn on'}</button></article><article className="setting"><div><h3>Appearance</h3><p>Switch between a light and dark theme.</p></div><div className="seg"><button className={theme === 'light' ? 'on' : ''} onClick={() => setTheme('light')}>Light</button><button className={theme === 'dark' ? 'on' : ''} onClick={() => setTheme('dark')}>Dark</button></div></article><article className="setting"><div><h3>Clear day history</h3><p>Delete saved daily schedules and reflections, including today. Goals, books, expenses and routines stay. {resetMessage}</p></div><button className="chip" disabled={resetting} onClick={() => void resetHistory()}>{resetting ? 'Clearing…' : 'Clear day history'}</button></article><InstallCard/><Backup/></div></section>;
+  return <section><Title eyebrow="Daymark" title="Settings" text="Make Daymark feel like yours."/><div className="settings"><article className="setting"><div><h3>Notifications</h3><p>Routine reminders while Daymark is open. {notice}</p></div><button className="chip" onClick={() => void toggleNotifications()}>{enabled ? 'Turn off' : 'Turn on'}</button></article><article className="setting"><div><h3>Appearance</h3><p>Switch between a light and dark theme.</p></div><div className="seg"><button className={theme === 'light' ? 'on' : ''} onClick={() => setTheme('light')}>Light</button><button className={theme === 'dark' ? 'on' : ''} onClick={() => setTheme('dark')}>Dark</button></div></article><article className="setting"><div><h3>Clear day history</h3><p>Delete saved daily schedules and reflections, including today. Goals, books, expenses and routines stay. {resetMessage}</p></div><button className="chip" disabled={resetting} onClick={() => void resetHistory()}>{resetting ? 'Clearing…' : 'Clear day history'}</button></article><article className="setting"><div><h3>Clear all my data</h3><p>Permanently remove your saved Daymark records and uploaded files, keeping your sign-in. {resetMessage}</p></div><button className="chip danger-chip" disabled={resetting} onClick={() => void resetAll()}>{resetting ? 'Clearing…' : 'Clear all data'}</button></article><InstallCard/><Backup/></div></section>;
 }
