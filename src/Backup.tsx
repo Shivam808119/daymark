@@ -5,7 +5,7 @@ import { isoToday } from './lib/planning';
 import { download, failure } from './util';
 
 // Order matters when restoring: parents come before the rows that point to them.
-const TABLES = ['tasks', 'daily_reflections', 'goals', 'goal_steps', 'book_subjects', 'books', 'book_notes', 'reading_log', 'recurring_expenses', 'expenses', 'daily_habits', 'routine_tasks', 'schedule_days'];
+const TABLES = ['tasks', 'daily_reflections', 'goals', 'goal_steps', 'book_subjects', 'books', 'book_notes', 'reading_log', 'recurring_expenses', 'expenses', 'daily_habits', 'routine_tasks', 'schedule_days', 'schedule_templates', 'reading_links'];
 
 export function Backup() {
   const [busy, setBusy] = useState(false);

@@ -775,3 +775,6 @@ u.flag { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; bord
 .reading-card button { align-self:flex-start; margin-top:12px; }
 @media(max-width:800px) { .reading-add { grid-template-columns:1fr 1fr; } }
 @media(max-width:520px) { .reading-add { grid-template-columns:1fr; } }
+
+.reading-add input, .reading-add select { color: #172a22; background: #fff; border: 1px solid #d9e2dc; border-radius: 10px; padding: 11px 12px; min-height: 44px; }
+.reading-add input::placeholder { color: #687a70; }
