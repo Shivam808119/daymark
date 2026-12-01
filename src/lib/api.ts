@@ -103,6 +103,44 @@ export async function clearDayHistory() {
   window.dispatchEvent(new Event('daymark-schedule-changed'));
 }
 
+/** Permanently clears only the currently signed-in account's Daymark data. */
+export async function clearMyData() {
+  const uid = await userId();
+  // Storage is separate from database rows. Traverse the user's folder, including dated image folders.
+  async function files(bucket: string, folder: string): Promise<string[]> {
+    const result: string[] = [];
+    for (let offset = 0; ; offset += 100) {
+      const { data, error } = await client().storage.from(bucket).list(folder, { limit: 100, offset });
+      if (error) throw new Error(`${bucket}: ${error.message}`);
+      for (const item of data ?? []) {
+        const path = `${folder}/${item.name}`;
+        if (item.id) result.push(path); else result.push(...await files(bucket, path));
+      }
+      if (!data || data.length < 100) break;
+    }
+    return result;
+  }
+  for (const bucket of ['books', 'vision-boards']) {
+    const paths = await files(bucket, uid);
+    for (let n = 0; n < paths.length; n += 100) {
+      const { error } = await client().storage.from(bucket).remove(paths.slice(n, n + 100));
+      if (error) throw new Error(`${bucket}: ${error.message}`);
+    }
+  }
+  const tables = ['goal_steps', 'book_notes', 'reading_log', 'expenses', 'recurring_expenses', 'books', 'book_subjects', 'goals', 'tasks', 'daily_reflections', 'daily_habits', 'routine_tasks', 'daily_wellness_checks', 'workout_templates', 'meal_templates', 'schedule_days', 'schedule_templates', 'reading_links'];
+  for (const table of tables) {
+    const { error } = await client().from(table).delete().eq('user_id', uid);
+    if (error) throw new Error(`${table}: ${error.message}`);
+    const { count, error: checkError } = await client().from(table).select('*', { count: 'exact', head: true }).eq('user_id', uid);
+    if (checkError || count !== 0) throw new Error(checkError?.message || `Could not verify ${table}.`);
+  }
+  for (const name of Object.keys(localStorage)) {
+    if (name.includes(uid) && name.startsWith('daymark-')) localStorage.removeItem(name);
+    if (name === 'daymark-budget' || name.startsWith('daymark-mood-')) localStorage.removeItem(name);
+  }
+  window.dispatchEvent(new Event('daymark-schedule-changed'));
+}
+
 /* ---------- goals ---------- */
 export async function getGoals(): Promise<Goal[]> {
   const { data, error } = await client().from('goals').select('*').order('deadline', { ascending: true });
