@@ -201,7 +201,7 @@ export function Schedule({ date }: { date: string }) {
   const [templates, setTemplates] = useState<Templates>(() => readTemplates());
   const [editingRoutine, setEditingRoutine] = useState(false);
   const [editBlockId, setEditBlockId] = useState<string | null>(null);
-  const [draftBlock, setDraftBlock] = useState({ title: '', starts: '09:00', ends: '10:00', kind: '' });
+  const [draftBlock, setDraftBlock] = useState({ title: '', starts: '09:00', ends: '10:00', kind: 'study' });
   const [newGoal, setNewGoal] = useState('');
   const [message, setMessage] = useState('');
   const [syncReady, setSyncReady] = useState(true);
@@ -223,6 +223,16 @@ export function Schedule({ date }: { date: string }) {
     writeTemplates(next);
     try { await saveOwned('schedule_templates', { mode, blocks: next[mode] }, 'user_id,mode'); }
     catch { setMessage('Routine saved on this device. Run the new schedule_templates SQL in Supabase to sync privately across devices.'); }
+  }
+  function restoreStudyRoutine() {
+    const restored: Block[] = [
+      { id: crypto.randomUUID(), title: 'Study session 1', starts: '10:00', ends: '11:40', time: '10:00 AM – 11:40 AM', kind: 'study' },
+      { id: crypto.randomUUID(), title: 'Study session 2', starts: '12:10', ends: '14:00', time: '12:10 PM – 2:00 PM', kind: 'study' },
+      { id: crypto.randomUUID(), title: 'Study session 3', starts: '14:15', ends: '15:45', time: '2:15 PM – 3:45 PM', kind: 'study' },
+      { id: crypto.randomUUID(), title: 'Study session 4', starts: '16:00', ends: '17:30', time: '4:00 PM – 5:30 PM', kind: 'study' },
+      { id: crypto.randomUUID(), title: 'Full-stack development · learn and build', starts: '20:30', ends: '22:30', time: '8:30 PM – 10:30 PM', kind: 'stack' },
+    ];
+    void saveTemplate(record.mode, restored);
   }
   function startEditing(block?: Block, index?: number) {
     setEditBlockId(block?.id ?? null);
@@ -309,7 +319,7 @@ export function Schedule({ date }: { date: string }) {
     <div className="progress"><i style={{ width: `${progress}%` }} /></div>
     <div className="schedule-columns">
       <article className="panel schedule-list"><div className="schedule-section-heading"><h2>{record.mode === 'home' ? 'Your home-day routine' : 'Your college-day routine'}</h2><span>{!blocks.length ? 'Create your own timetable below' : remaining ? `Next to check: ${remaining.title}` : 'Everything completed!'}</span></div>
-        {!blocks.length && <div className="routine-empty"><span>✦</span><h3>Your day, your rhythm.</h3><p>You haven't created a {record.mode} routine yet. Add your first activity, choose a time, and Daymark will build your timetable.</p><button className="btn" onClick={() => startEditing()}>+ Create my timetable</button></div>}
+        {!blocks.length && <div className="routine-empty"><span>✦</span><h3>Your day, your rhythm.</h3><p>You haven't created a {record.mode} routine yet. Add your first activity, choose a time, and Daymark will build your timetable.</p><button className="btn" onClick={() => startEditing()}>+ Create my timetable</button>{record.mode === 'home' && <button className="chip" onClick={restoreStudyRoutine}>Restore previous study routine</button>}</div>}
         {blocks.map((b, i) => <div key={b.id} className="routine-block-line"><label className={`schedule-block ${b.id} ${record.completed.includes(b.id) ? 'finished' : ''} ${b.kind || ''}`}>
           <input type="checkbox" checked={record.completed.includes(b.id)} onChange={e => toggleBlock(b, e.target.checked)} />
           <span className="schedule-time">{displayTime(b)}</span><span className="schedule-name">{b.title}</span>
@@ -320,3 +330,4 @@ export function Schedule({ date }: { date: string }) {
     {message && <p className="schedule-message" role="status">{message}</p>}
   </section>;
 }
+
