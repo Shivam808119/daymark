@@ -16,7 +16,6 @@ import { Schedule, loadScheduleHistory, setScheduleUser, useScheduleReminders } 
 import { Search } from './Search';
 import { Title, Toaster } from './ui';
 import { Weekly } from './Weekly';
-import { VisionBoard } from './VisionBoard';
 import { failure, greeting, longDate, parse, shift, shortDate, store } from './util';
 import type { Page } from './util';
 
@@ -121,49 +120,102 @@ function Today({ startDate, onGo, userName }: { startDate: string; onGo: (page: 
   return <section className="today-redesign">
     <header className="hero"><div><p className="kicker">{longDate(date)}</p><h1>{heading}</h1><span>A little focus. A meaningful day.</span></div><div className="hero-side"><span className="chip on">✦ Plan · Study · Reflect</span><div className="datenav"><button onClick={() => setDate(shift(date, -1))} aria-label="Previous day">‹</button><input type="date" value={date} onChange={e => setDate(e.target.value || today)}/><button onClick={() => setDate(shift(date, 1))} aria-label="Next day">›</button>{date !== today && <button className="today-btn" onClick={() => setDate(today)}>Today</button>}</div></div></header>
     <div className="streak-card"><span className="streak-flame" aria-hidden="true">✦</span><div><small>YOUR CONSISTENCY</small><strong>{streak} <span>day{streak === 1 ? '' : 's'} in a row</span></strong><p>{streak ? 'Keep showing up for yourself.' : 'Make today the start of something great.'}</p></div><span className="streak-end">ONE DAY AT A TIME ↗</span></div>
+    <section className="year-path"><div><p className="kicker">YOUR PATH · THROUGH 31 DECEMBER 2027</p><h2>Learn. Build. Become.</h2><p>Choose a small meaningful step each day. On difficult days, do what you can and begin again tomorrow.</p></div><div className="year-steps"><span><b>01</b> Learn one idea</span><span><b>02</b> Practise or build</span><span><b>03</b> Reflect and plan</span></div></section>
     <div className="strip">{week.map(d => <button key={d} className={`day ${d === date ? 'on' : ''}`} onClick={() => setDate(d)}><small>{parse(d).toLocaleDateString(undefined, { weekday: 'short' })}</small><b>{parse(d).getDate()}</b>{activity.has(d) && <i aria-label="Activity recorded"/>}</button>)}</div>
     {date < today && <p>Past days are read-only.</p>}
     <fieldset disabled={date < today} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
     <Schedule date={date}/>
-    <ReadingShelf/>
     <DailyReflection date={date} onSaved={() => undefined}/>
-    <VisionBoard date={date}/>
     </fieldset>
+    <ReadingShelf/>
     <button className="btn ghost" style={{ marginTop: 18 }} onClick={() => onGo('review')}>Explore your past days →</button>
   </section>;
 }
 
 type ReadingLink = { id: string; title: string; url: string; category: string };
+const READING = {
+  'Computer science': { intro: 'Build the foundations: how computers work, how software is designed, and how systems communicate.', items: [
+    ['START HERE · COURSE', 'Berkeley CS61C', 'Computer architecture, machine structures and low-level systems.', 'https://cs61c.org/'],
+    ['FOUNDATIONS · COURSE', 'The Missing Semester', 'Practical command line, tools and version control from MIT.', 'https://missing.csail.mit.edu/'],
+    ['SYSTEMS · BLOG', 'Julia Evans', 'Friendly explanations of Linux, networking and debugging.', 'https://jvns.ca/'],
+    ['ARCHITECTURE · BLOG', 'Martin Fowler', 'Software design, refactoring and architecture.', 'https://martinfowler.com/'],
+    ['INFRASTRUCTURE · BLOG', 'Cloudflare', 'Networking, security and the internet in practice.', 'https://blog.cloudflare.com/'],
+    ['ENGINEERING · BLOG', 'GitHub Engineering', 'How developer platforms and production systems are built.', 'https://github.blog/engineering/'],
+    ['SCALE · BLOG', 'Netflix TechBlog', 'Production systems, reliability and engineering at scale.', 'https://netflixtechblog.com/'],
+  ] },
+  'AI': { intro: 'Start with practical learning, then explore research and the systems behind AI.', items: [
+    ['START HERE · COURSE', 'fast.ai', 'Learn deep learning by building working models.', 'https://course.fast.ai/'],
+    ['FOUNDATIONS · COURSE', 'Google ML Crash Course', 'Interactive lessons and exercises on machine learning fundamentals.', 'https://developers.google.com/machine-learning/crash-course'],
+    ['RESEARCH · BLOG', 'Google Research', 'Research across machine learning and computer science.', 'https://research.google/blog/'],
+    ['DEEP DIVE · BLOG', 'Lil’Log', 'Detailed explanations of machine learning ideas.', 'https://lilianweng.github.io/'],
+    ['VISUAL · ARCHIVE', 'Distill', 'Visual, peer-reviewed machine learning explainers; publishing is on hiatus.', 'https://distill.pub/'],
+    ['INDUSTRY · NEWS', 'TechCrunch AI', 'News on AI companies, products and the industry.', 'https://techcrunch.com/category/artificial-intelligence/'],
+  ] },
+  'LLMs': { intro: 'Understand transformers, experiment with models, and learn how AI applications are built.', items: [
+    ['START HERE · COURSE', 'Hugging Face LLM Course', 'A guided path through transformers, inference and fine-tuning.', 'https://huggingface.co/learn/llm-course/'],
+    ['CLASSIC · EXPLAINER', 'The Illustrated Transformer', 'A visual introduction to transformer architecture.', 'https://jalammar.github.io/illustrated-transformer/'],
+    ['BUILD FROM SCRATCH · COURSE', 'Neural Networks: Zero to Hero', 'Andrej Karpathy builds neural networks and language models in code.', 'https://karpathy.ai/zero-to-hero.html'],
+    ['PRACTICAL · BLOG', 'Simon Willison', 'Hands-on LLM experiments, tools and software.', 'https://simonwillison.net/'],
+    ['ENGINEERING · BLOG', 'Anthropic Engineering', 'Building and evaluating AI systems and agents.', 'https://www.anthropic.com/engineering'],
+    ['SYSTEMS · BLOG', 'Chip Huyen', 'Practical thinking about production AI systems.', 'https://huyenchip.com/blog/'],
+  ] },
+  'Blockchain': { intro: 'Understand decentralized systems and learn how their software works.', items: [
+    ['START HERE · GUIDE', 'Ethereum developer documentation', 'Learn blockchain foundations, smart contracts and applications.', 'https://ethereum.org/developers/docs/'],
+    ['PROTOCOL · GUIDE', 'Bitcoin developer guide', 'Explore transactions, blocks and the Bitcoin protocol.', 'https://developer.bitcoin.org/devguide/'],
+    ['RESEARCH · BLOG', 'Ethereum Foundation Blog', 'Updates from researchers and builders in the Ethereum ecosystem.', 'https://blog.ethereum.org/'],
+  ] },
+  'Finance': { intro: 'Learn the fundamentals first, then explore businesses and markets with a critical eye.', items: [
+    ['START HERE · GUIDE', 'Investor.gov', 'Plain-language investing, risk and diversification basics; US-focused.', 'https://www.investor.gov/introduction-investing'],
+    ['INDIA · REGULATOR', 'SEBI Investor', 'Official education on Indian markets, funds and investor protection.', 'https://investor.sebi.gov.in/iematerial.html'],
+    ['INDIA · LESSONS', 'Zerodha Varsity', 'Free, structured lessons on markets and financial concepts.', 'https://zerodha.com/varsity/'],
+    ['VALUATION · COURSE', 'Aswath Damodaran', 'University resources on valuation and corporate finance.', 'https://pages.stern.nyu.edu/~adamodar/'],
+    ['BUSINESS · NEWS', 'TechCrunch', 'Technology companies, startups and business news.', 'https://techcrunch.com/'],
+  ] },
+} as const;
 function ReadingShelf() {
   const [links, setLinks] = useState<ReadingLink[]>([]);
+  const [section, setSection] = useState<string>('Computer science');
+  const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState('');
   const [url, setUrl] = useState('');
   const [category, setCategory] = useState('Computer science');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const categories = [...Object.keys(READING), 'Other'];
   async function load() { try { setLinks(await listOwned<ReadingLink>('reading_links')); setMessage(''); } catch (e) { setMessage(failure(e)); } }
   useEffect(() => { void load(); }, []);
   async function add(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    let address: URL;
+    e.preventDefault(); let address: URL;
     try { address = new URL(url); if (!['http:', 'https:'].includes(address.protocol)) throw new Error(); }
     catch { setMessage('Enter a valid http or https link.'); return; }
     setBusy(true);
-    try { await saveOwned('reading_links', { title: title.trim(), url: address.href, category }); setTitle(''); setUrl(''); await load(); }
+    try { await saveOwned('reading_links', { title: title.trim(), url: address.href, category }); setTitle(''); setUrl(''); setSection(category); await load(); }
     catch (e) { setMessage(failure(e)); } finally { setBusy(false); }
   }
-  async function remove(id: string) { setBusy(true); try { await removeOwned('reading_links', id); await load(); } catch (e) { setMessage(failure(e)); } finally { setBusy(false); } }
-  async function clear() {
-    if (!window.confirm('Delete all links from your reading list?')) return;
-    setBusy(true); try { for (const link of links) await removeOwned('reading_links', link.id); await load(); } catch (e) { setMessage(failure(e)); await load(); } finally { setBusy(false); }
+  async function remove(link: ReadingLink) {
+    setBusy(true); try { if (link.id.startsWith('suggested:')) await saveOwned('reading_links', { title: link.title, url: link.url, category: '__hidden' }); else await removeOwned('reading_links', link.id); await load(); }
+    catch (e) { setMessage(failure(e)); } finally { setBusy(false); }
   }
-  const categories = ['Computer science', 'AI', 'LLMs', 'Finance', 'Other'];
-  return <section className="reading-shelf"><div className="reading-intro"><div><p className="kicker">YOUR LEARNING LIBRARY</p><h2>Keep what helps you learn.</h2><p>Save useful blogs and resources in one place.</p></div></div>
-    <form className="reading-add" onSubmit={add}><label>Name<input value={title} onChange={e => setTitle(e.target.value)} required maxLength={150} placeholder="Resource name"/></label><label>Link<input type="url" value={url} onChange={e => setUrl(e.target.value)} required placeholder="https://"/></label><label>Subject<select value={category} onChange={e => setCategory(e.target.value)}>{categories.map(c => <option key={c}>{c}</option>)}</select></label><button className="btn" disabled={busy}>Add link</button></form>
-    {message && <p role="status">{message}</p>}{!links.length && <p className="reading-note">Your list is empty. Add your first useful resource above.</p>}
-    {categories.map(c => { const group = links.filter(l => l.category === c); return group.length ? <div key={c} className="reading-group"><h3>{c}</h3><div className="reading-grid">{group.map(link => <article className="reading-card" key={link.id}><a href={link.url} target="_blank" rel="noopener noreferrer"><b>{link.title}</b><p>Open resource ↗</p></a><button type="button" className="chip" disabled={busy} onClick={() => void remove(link.id)} aria-label={`Delete ${link.title}`}>Delete</button></article>)}</div></div> : null; })}
-    {links.length > 0 && <button className="chip" disabled={busy} onClick={() => void clear()}>Delete all links</button>}
-  </section>;
+  async function clear() {
+    if (!window.confirm('Delete all links, including suggested resources, from your reading library?')) return;
+    setBusy(true); try {
+      for (const link of links.filter(l => l.category !== '__hidden')) await removeOwned('reading_links', link.id);
+      const hidden = new Set(links.filter(l => l.category === '__hidden').map(l => l.url));
+      for (const [, group] of Object.entries(READING)) for (const [, name, , address] of group.items) if (!hidden.has(address)) await saveOwned('reading_links', { title: name, url: address, category: '__hidden' });
+      await load();
+    } catch (e) { setMessage(failure(e)); await load(); } finally { setBusy(false); }
+  }
+  const group = READING[section as keyof typeof READING];
+  const hidden = new Set(links.filter(l => l.category === '__hidden').map(l => l.url));
+  const suggested: ReadingLink[] = group ? group.items.filter(([, , , address]) => !hidden.has(address)).map(([, name, , address]) => ({ id: `suggested:${address}`, title: name, url: address, category: section })) : [];
+  const entries = [...suggested, ...links.filter(l => l.category === section)];
+  return <section className="reading-shelf"><div className="reading-intro"><div><p className="kicker">YOUR LEARNING LIBRARY</p><h2>Curiosity, with direction.</h2><p>Choose a subject and explore one idea at a time.</p></div><button type="button" className="reading-edit" aria-label={editing ? 'Close reading library editor' : 'Edit reading library'} aria-expanded={editing} onClick={() => setEditing(!editing)}>✎</button></div>
+    {editing && <form className="reading-add" onSubmit={add}><label>Name<input value={title} onChange={e => setTitle(e.target.value)} required maxLength={150} placeholder="Resource name"/></label><label>Link<input type="url" value={url} onChange={e => setUrl(e.target.value)} required placeholder="https://"/></label><label>Subject<select value={category} onChange={e => setCategory(e.target.value)}>{categories.map(c => <option key={c}>{c}</option>)}</select></label><button className="btn" disabled={busy}>Add link</button></form>}
+    <div className="reading-tabs" role="group" aria-label="Reading subjects">{categories.map(c => <button type="button" className={section === c ? 'active' : ''} aria-pressed={section === c} key={c} onClick={() => setSection(c)}>{c}</button>)}</div>
+    <div className="reading-section-head"><div><small>EXPLORE THE COLLECTION</small><h3>{section}</h3><p>{group?.intro ?? 'Your own saved resources.'}</p></div><span>{entries.length} SOURCES</span></div>
+    {message && <p role="status">{message}</p>}<div className="reading-grid">{entries.map(link => { const info = group?.items.find(item => item[3] === link.url); return <article className="reading-card" key={link.id}><a href={link.url} target="_blank" rel="noopener noreferrer"><div><small>{info?.[0] ?? 'YOUR RESOURCE'}</small><span>↗</span></div><b>{link.title}</b><p>{info?.[2] ?? 'A resource you saved.'}</p><em>OPEN RESOURCE ↗</em></a>{editing && <button type="button" className="chip" disabled={busy} onClick={() => void remove(link)} aria-label={`Delete ${link.title}`}>Delete</button>}</article>; })}</div>
+    {!entries.length && <p className="reading-note">No resources in this subject yet. Use the pencil to add one.</p>}{editing && <button className="chip" disabled={busy} onClick={() => void clear()}>Delete all links</button>}
+    <p className="reading-note">✦ Read one useful piece, note how it works, then try it yourself.</p></section>;
 }
 
 function DailyReflection({ date, onSaved }: { date: string; onSaved: () => void }) {
@@ -205,12 +257,12 @@ function DailyReflection({ date, onSaved }: { date: string; onSaved: () => void 
     try { await saveReflection({ entry_date: date, daily_target: planned, completed: achieved, learned: form.learned, improve_tomorrow: form.next }); setMessage('Reflection saved ✓'); window.dispatchEvent(new Event('daymark-schedule-changed')); onSaved(); }
     catch (err) { setMessage(failure(err)); }
   }
-  return <form className="panel reflection-redesign reflection-simple" onSubmit={save}>
-    <p className="kicker">03 · END OF DAY · {shortDate(date)}</p><h2>Reflect and plan ahead.</h2><p className="schedule-help">Your priorities tell part of the story. Add a few words about the rest.</p>
-    <div className="reflection-snapshot"><div><small>WHAT I PLANNED</small>{topGoals.length ? <ul>{topGoals.map((g, i) => <li key={i}>{g.title}</li>)}</ul> : <p>Your priorities will appear here.</p>}</div><div><small>WHAT I COMPLETED</small>{topGoals.some(g => g.done) ? <ul>{topGoals.filter(g => g.done).map((g, i) => <li key={i}>✓ {g.title}</li>)}</ul> : <p>Check a priority above to see it here.</p>}</div></div>
-    <div className="reflection-prompts"><label className="reflection-note-label">What else did you do today?<textarea rows={3} value={form.done} onChange={e => setForm(p => ({ ...p, done: e.target.value }))} placeholder="A win, a lesson, or a moment worth remembering…"/></label>
-    <label className="reflection-note-label">What would you like to focus on tomorrow?<textarea rows={3} value={form.next} onChange={e => setForm(p => ({ ...p, next: e.target.value }))} placeholder="A small step for tomorrow…"/></label></div>
-    <div className="reflection-bottom"><button className="btn">Save reflection</button><span className="ok" role="status">{message}</span></div>
+  return <form className="panel diary-panel" onSubmit={save}>
+    <div className="diary-heading"><div><p className="kicker">YOUR DAILY JOURNAL · {shortDate(date)}</p><h2>A little space for you.</h2><p>Write honestly. Your thoughts, small wins and lessons all belong here.</p></div><span aria-hidden="true">✳</span></div>
+    <div className="diary-context"><div><small>PLANNED</small><p>{topGoals.length ? topGoals.map(g => g.title).join(' · ') : 'Your priorities will appear here.'}</p></div><div><small>COMPLETED</small><p>{topGoals.some(g => g.done) ? topGoals.filter(g => g.done).map(g => g.title).join(' · ') : 'Check a priority to see it here.'}</p></div></div>
+    <label className="diary-main">Dear diary <span>How are you feeling? What stayed with you today?</span><textarea rows={7} value={form.learned} onChange={e => setForm(p => ({ ...p, learned: e.target.value }))} placeholder="Start anywhere. This space is yours…"/></label>
+    <div className="diary-prompts"><label>What did you do today?<textarea rows={3} value={form.done} onChange={e => setForm(p => ({ ...p, done: e.target.value }))} placeholder="A small win, an effort, a lesson…"/></label><label>What will you focus on tomorrow?<textarea rows={3} value={form.next} onChange={e => setForm(p => ({ ...p, next: e.target.value }))} placeholder="Choose one next step…"/></label></div>
+    <div className="reflection-bottom"><button className="btn">Save journal</button><span className="ok" role="status">{message}</span></div>
   </form>;
 }
 
