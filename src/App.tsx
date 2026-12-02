@@ -35,24 +35,33 @@ function useTheme(): [Theme, (theme: Theme) => void] {
 export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [theme, setTheme] = useTheme();
+  const [recovering, setRecovering] = useState(false);
   useEffect(() => {
     if (!supabase) return;
     void supabase.auth.getSession().then(r => setSession(r.data.session));
-    const sub = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    const sub = supabase.auth.onAuthStateChange((event, next) => { if (event === 'PASSWORD_RECOVERY') setRecovering(true); setSession(next); });
     return () => sub.data.subscription.unsubscribe();
   }, []);
   if (!isConfigured) return <main className="setup"><b>DAYMARK</b><h1>Connect your private diary.</h1><p>Add Supabase values to <code>.env</code>, then restart the development server.</p></main>;
+  if (recovering) return <ResetPassword onDone={() => setRecovering(false)} />;
   return session ? <Layout userId={session.user.id} userName={session.user.user_metadata?.full_name || session.user.user_metadata?.name || session.user.email?.split('@')[0] || 'there'} theme={theme} setTheme={setTheme} /> : <Auth />;
 }
 
 function Auth() {
   const [signup, setSignup] = useState(false);
+  const [forgot, setForgot] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     try {
+      if (forgot) {
+        const { error } = await supabase!.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' });
+        if (error) throw error;
+        setMessage('If an account exists for this address, check your email for a password reset link.');
+        return;
+      }
       const result = signup
         ? await supabase!.auth.signUp({ email, password, options: { emailRedirectTo: location.origin } })
         : await supabase!.auth.signInWithPassword({ email, password });
@@ -61,8 +70,22 @@ function Auth() {
     } catch (err) { setMessage(failure(err)); }
   }
   return <main className="auth"><section><span className="orb">D</span><p className="kicker" style={{ color: '#b9cbbc' }}>DAYMARK</p><h1>Make space<br/>for a better day.</h1><blockquote>“Small days become a life.”</blockquote><ul><li>Follow your daily study timetable</li><li>Track goals and reflect on your progress</li><li>Keep your books, notes and money organized</li></ul></section>
-    <form onSubmit={submit}><p className="kicker">WELCOME</p><h2>{signup ? 'Start your diary' : 'Welcome back'}</h2><label>Email<input type="email" value={email} onChange={e => setEmail(e.target.value)} required /></label><label>Password<input type="password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} required /></label><button className="btn">{signup ? 'Create account' : 'Enter Daymark'}</button>{message && <small className="error">{message}</small>}<button className="plain" type="button" onClick={() => setSignup(!signup)}>{signup ? 'Already have an account? Sign in' : 'New here? Create an account'}</button></form>
+    <form onSubmit={submit}><p className="kicker">WELCOME</p><h2>{forgot ? 'Reset your password' : signup ? 'Start your diary' : 'Welcome back'}</h2><label>Email<input type="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>{!forgot && <label>Password<input type="password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} required /></label>}<button className="btn">{forgot ? 'Send reset link' : signup ? 'Create account' : 'Enter Daymark'}</button>{message && <small className="error">{message}</small>}{!signup && <button className="plain" type="button" onClick={() => { setForgot(!forgot); setMessage(''); }}>{forgot ? 'Back to sign in' : 'Forgot password?'}</button>}{!forgot && <button className="plain" type="button" onClick={() => { setSignup(!signup); setMessage(''); }}>{signup ? 'Already have an account? Sign in' : 'New here? Create an account'}</button>}</form>
   </main>;
+}
+
+function ResetPassword({ onDone }: { onDone: () => void }) {
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [message, setMessage] = useState('');
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (password !== confirm) { setMessage('Passwords do not match.'); return; }
+    const { error } = await supabase!.auth.updateUser({ password });
+    if (error) { setMessage(failure(error)); return; }
+    onDone();
+  }
+  return <main className="auth"><section><span className="orb">D</span><h1>Choose a new password.</h1><p>Use at least eight characters.</p></section><form onSubmit={submit}><h2>Reset password</h2><label>New password<input type="password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} required autoComplete="new-password"/></label><label>Confirm password<input type="password" minLength={8} value={confirm} onChange={e => setConfirm(e.target.value)} required autoComplete="new-password"/></label><button className="btn">Save new password</button>{message && <small className="error">{message}</small>}</form></main>;
 }
 
 const SIDE: [Page, IconName, string][] = [['today', 'today', 'Today'], ['goals', 'goals', 'Goals'], ['review', 'review', 'Review'], ['week', 'week', 'Weekly'], ['books', 'books', 'Books'], ['expenses', 'expenses', 'Expenses']];
