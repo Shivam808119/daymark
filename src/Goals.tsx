@@ -14,31 +14,12 @@ const percentage = (g: G, all: GoalStep[]) => {
   return steps.length ? Math.round(steps.filter(s => s.done).length / steps.length * 100) : Math.min(100, Math.max(0, Number(g.completion_percentage ?? 0)));
 };
 const dateLabel = (date?: string | null) => date ? new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'No deadline';
-const BUILDER_PLAN = [
-  ['Dec 2026', 'Python foundations', 'Set up Python and Git, practise variables, conditions, loops and functions. Build a small command-line study tracker and explain its code.'],
-  ['Jan 2027', 'Python in practice', 'Work with collections, files, JSON, errors and modules. Add tests and persistence to your tracker; publish a clear README.'],
-  ['Feb 2027', 'Computer science essentials', 'Practise arrays, dictionaries, Big-O, searching and basic SQL. Learn HTTP, DNS and the client-server model; make an API client.'],
-  ['Mar 2027', 'Backend and databases', 'Build a FastAPI service with validation, CRUD routes and PostgreSQL. Test the API and explain how requests become database changes.'],
-  ['Apr 2027', 'Security and deployment', 'Add account access, input validation, secrets management, tests and Docker. Deploy a small backend and document setup and limits.'],
-  ['May 2027', 'Frontend fundamentals', 'Learn HTML, CSS, JavaScript and React basics. Build an accessible, responsive interface that uses your backend.'],
-  ['Jun 2027', 'Data and evaluation', 'Practise basic statistics, NumPy and pandas. Clean a dataset, make useful plots and evaluate a simple baseline model.'],
-  ['Jul 2027', 'LLM product fundamentals', 'Learn tokens, context, costs, structured outputs and model limitations. Build a small AI feature with error handling and a test set.'],
-  ['Aug 2027', 'Build grounded answers', 'Learn document extraction, chunking, embeddings and retrieval. Build a document assistant with citations and test its answers against source material.'],
-  ['Sep 2027', 'Tools and safety', 'Add one useful tool to your assistant. Test failure handling, prompt injection, privacy and human approval for consequential actions.'],
-  ['Oct 2027', 'Find a real problem', 'Interview potential users, compare alternatives and select one narrow problem. Write the user journey, success measure and smallest useful MVP.'],
-  ['Nov 2027', 'Build and release the MVP', 'Build the core workflow, onboarding, database, evaluation and feedback collection. Deploy a working MVP to a small test group.'],
-  ['Dec 2027', 'Improve and demonstrate', 'Use feedback to fix the most important problems. Document the architecture, publish a demo and review evidence and next steps.'],
-] as const;
-const BUILDER_TITLE = 'AI Product Builder · 13-month journey';
-
 export function Goals() {
   const [year, setYear] = useState(parse(isoToday()).getFullYear());
   const [goals, setGoals] = useState<G[]>([]);
   const [steps, setSteps] = useState<GoalStep[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
-  const [roadmapOpen, setRoadmapOpen] = useState(false);
-  const [builderOpen, setBuilderOpen] = useState(false);
   const [cat, setCat] = useState('all');
   const [status, setStatus] = useState('active');
   const [query, setQuery] = useState('');
@@ -90,38 +71,11 @@ export function Goals() {
       form.reset(); setSelected(id); setStatus('active'); setCat('all'); setAdding(false);
     });
   }
-  async function addRoadmap(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const values = new FormData(form);
-    const title = String(values.get('vision') ?? '').trim();
-    const milestones = [['5 years', 'five'], ['1 year', 'year'], ['1 month', 'month'], ['1 week', 'week'], ['Today', 'day']].map(([label, key]) => ({ label, value: String(values.get(key) ?? '').trim() })).filter(item => item.value);
-    if (!title || !milestones.length) { setMsg('Add a direction and at least one small step.'); return; }
-    const id = crypto.randomUUID();
-    const target = String(values.get('deadline'));
-    if (target < today) { setMsg('Choose a target date on or after today.'); return; }
-    await run(async () => {
-      await saveOwned('goals', { id, title, category: 'career', notes: 'A direction to revisit and adjust as you learn.', start_date: today, deadline: target, priority: 'medium', status: 'active', completion_percentage: 0 });
-      await upsertMany('goal_steps', milestones.map(item => ({ goal_id: id, title: `${item.label}: ${item.value}`, done: false })));
-      setSelected(id); setYear(parse(today).getFullYear()); setStatus('active'); setCat('all'); setQuery(''); setRoadmapOpen(false); form.reset();
-    });
-  }
-  async function addBuilderPlan() {
-    if (goals.some(g => g.title === BUILDER_TITLE)) { setMsg('Your 13-month journey is already in your goals.'); return; }
-    const id = crypto.randomUUID();
-    await run(async () => {
-      await saveOwned('goals', { id, title: BUILDER_TITLE, category: 'career', notes: 'Build the skills to design, launch and improve a useful AI product. Adjust the pace around college and your actual progress.', start_date: '2026-12-02', deadline: '2027-12-31', priority: 'medium', status: 'active', completion_percentage: 0 });
-      await upsertMany('goal_steps', BUILDER_PLAN.map(([month, title]) => ({ goal_id: id, title: `${month}: ${title}`, done: false })));
-      setSelected(id); setYear(parse(today).getFullYear()); setStatus('active'); setCat('all'); setQuery('');
-    });
-  }
   function remove(g: G) {
     if (window.confirm(`Delete “${g.title}” and its milestones permanently?`)) void run(async () => { await removeOwned('goals', g.id); setSelected(null); });
   }
   return <section className="goals-page">
     <Title eyebrow="Your personal roadmap" title="Build a life you're proud of." text="Big dreams become real through the next small step. Pick a goal and move it forward." />
-    <section className="panel builder-plan"><div className="builder-plan-heading"><div><span className="goal-overline">YOUR VISION · DEC 2026 — DEC 2027</span><h2>Become an AI product builder.</h2><p>A working direction, not a promise of a perfect future. Learn the foundations, build for real people, and revise the plan as you grow.</p></div><button type="button" className="chip on" onClick={() => setBuilderOpen(v => !v)}>{builderOpen ? 'Close plan' : 'Explore the 13-month plan →'}</button></div>{builderOpen && <div className="builder-details"><div className="builder-vision"><h3>Think in horizons</h3><p><b>10 years:</b> Independently lead or build useful technology with a sustainable career and a healthy life. This is a direction you can change.</p><p><b>5 years:</b> Build substantial experience shipping products with other people. <b>2–3 years:</b> Strengthen software skills through projects, internships or work. <b>By Dec 2027:</b> Build, release and improve one small AI product.</p></div><div className="builder-week"><h3>Your repeatable week</h3><p><b>Monday:</b> learn one concept. <b>Tuesday:</b> practise it with a small exercise. <b>Wednesday:</b> apply it to your project. <b>Thursday:</b> continue building or attend college and review your notes. <b>Friday:</b> test and debug. <b>Saturday:</b> explain or share what you built. <b>Sunday:</b> review, plan the next week, and rest.</p><p>Each day: choose one concrete learning or building outcome, practise English by recording a short explanation, and make room for movement. On busy or tired days, a short review or practical can be enough; rest when needed.</p></div><h3>13 monthly milestones</h3><div className="builder-months">{BUILDER_PLAN.map(([month, title, description]) => <details key={month}><summary><span>{month}</span><strong>{title}</strong></summary><p>{description}</p><small>Choose one small outcome each week; use the weekly rhythm above to decide what to do today.</small></details>)}</div><p className="builder-note">Your milestone dates are a guide. Shift them when college or life needs your attention. The checklist tracks milestones; the details above explain the work.</p><button className="btn" type="button" disabled={goals.some(g => g.title === BUILDER_TITLE)} onClick={() => void addBuilderPlan()}>{goals.some(g => g.title === BUILDER_TITLE) ? '✓ Added to your goals' : 'Add this journey to my goals'}</button></div>}</section>
-    <section className="panel roadmap-guide"><div><span className="goal-overline">FROM DIRECTION TO ACTION</span><h2>Start with the next step.</h2><p>Your ten-year vision can be a guess. Choose a direction, then work backwards. You can change it as you learn.</p><button type="button" className="chip on" onClick={() => setRoadmapOpen(v => !v)}>{roadmapOpen ? 'Close roadmap' : 'Build my roadmap →'}</button></div>{roadmapOpen && <form onSubmit={addRoadmap} className="roadmap-form"><label>Long-term direction<input name="vision" required maxLength={150} placeholder="e.g. Become an engineer who builds useful AI products" /></label><label>Target date<input name="deadline" type="date" required defaultValue={`${parse(today).getFullYear() + 10}-12-31`} /></label><label>In 5 years <input name="five" placeholder="What ability or experience could you have?" maxLength={150}/></label><label>In 1 year <input name="year" placeholder="What could you build or learn this year?" maxLength={150}/></label><label>This month <input name="month" placeholder="What milestone would move you closer?" maxLength={150}/></label><label>This week <input name="week" placeholder="What can you realistically finish?" maxLength={150}/></label><label>Today <input name="day" placeholder="What is one small next action?" maxLength={150}/></label><p>Fill in only what you know. These become milestones you can check, remove or replace; add today’s action to your Today priorities when you are ready.</p><button className="btn">Save roadmap as a goal</button></form>}</section>
     <div className="yearbar">
       <button className="chip" onClick={() => setYear(y => y - 1)}>‹ Previous</button>
       <b>{year} ROADMAP</b>
