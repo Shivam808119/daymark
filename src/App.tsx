@@ -105,7 +105,9 @@ function Layout({ userId, userName, theme, setTheme }: { userId: string; userNam
 
 function Today({ startDate, onGo, userName }: { startDate: string; onGo: (page: Page) => void; userName: string }) {
   const [date, setDate] = useState(startDate);
-  const today = isoToday();
+  const [today, setToday] = useState(isoToday);
+  useEffect(() => { const timer = window.setInterval(() => setToday(isoToday()), 60_000); return () => window.clearInterval(timer); }, []);
+  const daysRemaining = Math.round((Date.parse('2027-12-31T00:00:00Z') - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
   const [activity, setActivity] = useState<Set<string>>(new Set());
   useEffect(() => {
     const refresh = () => { void Promise.all([loadScheduleHistory(), listOwned<Reflection>('daily_reflections').catch(() => [])]).then(([days, notes]) => setActivity(new Set([...days.map(d => d.entry_date), ...notes.map(n => n.entry_date)]))); };
@@ -120,7 +122,7 @@ function Today({ startDate, onGo, userName }: { startDate: string; onGo: (page: 
   return <section className="today-redesign">
     <header className="hero"><div><p className="kicker">{longDate(date)}</p><h1>{heading}</h1><span>A little focus. A meaningful day.</span></div><div className="hero-side"><span className="chip on">✦ Plan · Study · Reflect</span><div className="datenav"><button onClick={() => setDate(shift(date, -1))} aria-label="Previous day">‹</button><input type="date" value={date} onChange={e => setDate(e.target.value || today)}/><button onClick={() => setDate(shift(date, 1))} aria-label="Next day">›</button>{date !== today && <button className="today-btn" onClick={() => setDate(today)}>Today</button>}</div></div></header>
     <div className="streak-card"><span className="streak-flame" aria-hidden="true">✦</span><div><small>YOUR CONSISTENCY</small><strong>{streak} <span>day{streak === 1 ? '' : 's'} in a row</span></strong><p>{streak ? 'Keep showing up for yourself.' : 'Make today the start of something great.'}</p></div><span className="streak-end">ONE DAY AT A TIME ↗</span></div>
-    <section className="year-path"><div><p className="kicker">YOUR PATH · THROUGH 31 DECEMBER 2027</p><h2>Learn. Build. Become.</h2><p>Choose a small meaningful step each day. On difficult days, do what you can and begin again tomorrow.</p></div><div className="year-steps"><span><b>01</b> Learn one idea</span><span><b>02</b> Practise or build</span><span><b>03</b> Reflect and plan</span></div></section>
+    <section className="year-path countdown-card" aria-label="Your 2027 focus"><div className="countdown-number"><strong>{daysRemaining < 0 ? '✓' : daysRemaining}</strong><span>{daysRemaining < 0 ? 'MILESTONE PASSED' : `${daysRemaining === 1 ? 'DAY' : 'DAYS'} LEFT`}</span></div><div className="countdown-content"><p className="kicker">YOUR JOURNEY · 31 DECEMBER 2027</p><h2>{daysRemaining < 0 ? 'Your next chapter starts here.' : daysRemaining === 0 ? 'Today is your milestone.' : 'Make today count.'}</h2><p>{daysRemaining < 0 ? 'Look back at how far you have come, then choose your next direction.' : 'Choose one meaningful step. Study, build, connect and make room to rest.'}</p><button className="countdown-link" type="button" onClick={() => onGo('goals')}>See my goals <span aria-hidden="true">↗</span></button></div></section>
     <div className="strip">{week.map(d => <button key={d} className={`day ${d === date ? 'on' : ''}`} onClick={() => setDate(d)}><small>{parse(d).toLocaleDateString(undefined, { weekday: 'short' })}</small><b>{parse(d).getDate()}</b>{activity.has(d) && <i aria-label="Activity recorded"/>}</button>)}</div>
     {date < today && <p>Past days are read-only.</p>}
     <fieldset disabled={date < today} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
