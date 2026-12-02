@@ -19,6 +19,8 @@ import { Weekly } from './Weekly';
 import { failure, greeting, longDate, parse, shift, shortDate, store } from './util';
 import type { Page } from './util';
 
+const PERSONAL_ACCOUNT_ID = '5890ff3f-45f5-4b14-9eb5-9e99cf2d7cfc';
+
 type Theme = 'light' | 'dark';
 
 function useTheme(): [Theme, (theme: Theme) => void] {
@@ -88,7 +90,7 @@ function Layout({ userId, userName, theme, setTheme }: { userId: string; userNam
       <footer><button onClick={toggleTheme}><i><Icon n={theme === 'dark' ? 'sun' : 'moon'} size={18}/></i>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</button><button className={page === 'settings' ? 'on' : ''} onClick={() => go('settings')}><i><Icon n="settings" size={18}/></i>Settings</button><button onClick={() => void supabase?.auth.signOut()}><i><Icon n="logout" size={18}/></i>Sign out</button></footer></aside>
     <header className="topbar"><span className="orb">D</span><b>{TITLES[page]}</b><button onClick={() => setSearching(true)} aria-label="Search"><Icon n="search" size={20}/></button><button onClick={toggleTheme} aria-label="Switch theme"><Icon n={theme === 'dark' ? 'sun' : 'moon'} size={20}/></button></header>
     <main key={`${page}-${nav.date ?? ''}`}>
-      {page === 'today' || page === 'schedule' ? <Today startDate={nav.date ?? isoToday()} onGo={go} userName={userName}/>
+      {page === 'today' || page === 'schedule' ? <Today startDate={nav.date ?? isoToday()} onGo={go} userName={userName} isPersonalAccount={userId === PERSONAL_ACCOUNT_ID}/>
         : page === 'goals' ? <Goals/>
         : page === 'review' ? <Review initialDay={nav.date} onEditDay={d => go('today', d)}/>
         : page === 'week' ? <Weekly/>
@@ -103,7 +105,7 @@ function Layout({ userId, userName, theme, setTheme }: { userId: string; userNam
   </div>;
 }
 
-function Today({ startDate, onGo, userName }: { startDate: string; onGo: (page: Page) => void; userName: string }) {
+function Today({ startDate, onGo, userName, isPersonalAccount }: { startDate: string; onGo: (page: Page) => void; userName: string; isPersonalAccount: boolean }) {
   const [date, setDate] = useState(startDate);
   const [today, setToday] = useState(isoToday);
   useEffect(() => { const timer = window.setInterval(() => setToday(isoToday()), 60_000); return () => window.clearInterval(timer); }, []);
@@ -127,11 +129,11 @@ function Today({ startDate, onGo, userName }: { startDate: string; onGo: (page: 
   return <section className="today-redesign">
     <header className="hero"><div><p className="kicker">{longDate(date)}</p><h1>{heading}</h1><span>A little focus. A meaningful day.</span></div><div className="hero-side"><span className="chip on">✦ Plan · Study · Reflect</span><div className="datenav"><button onClick={() => setDate(shift(date, -1))} aria-label="Previous day">‹</button><input type="date" value={date} onChange={e => setDate(e.target.value || today)}/><button onClick={() => setDate(shift(date, 1))} aria-label="Next day">›</button>{date !== today && <button className="today-btn" onClick={() => setDate(today)}>Today</button>}</div></div></header>
     <div className="streak-card"><span className="streak-flame" aria-hidden="true">✦</span><div><small>YOUR CONSISTENCY</small><strong>{streak} <span>day{streak === 1 ? '' : 's'} in a row</span></strong><p>{streak ? 'Keep showing up for yourself.' : 'Make today the start of something great.'}</p></div><span className="streak-end">ONE DAY AT A TIME ↗</span></div>
-    <section className="year-path countdown-card" aria-label="Your 2027 focus"><div className="countdown-number"><strong>{daysRemaining < 0 ? '✓' : daysRemaining}</strong><span>{daysRemaining < 0 ? 'MILESTONE PASSED' : `${daysRemaining === 1 ? 'DAY' : 'DAYS'} LEFT`}</span></div><div className="countdown-content"><p className="kicker">YOUR JOURNEY · 31 DECEMBER 2027</p><h2>{daysRemaining < 0 ? 'Your next chapter starts here.' : daysRemaining === 0 ? 'Today is your milestone.' : 'Make today count.'}</h2><p>Choose one meaningful step. Study, build, connect and make room to rest.</p><div className="journey-progress"><div className="journey-stats"><span>{journeyDays} days planned</span><span>{today < '2026-12-02' ? 'Not started' : `Day ${Math.min(elapsedDays + 1, journeyDays)} of ${journeyDays}`}</span><span>{today > '2027-12-31' ? journeyDays : elapsedDays} days passed</span></div><div className="journey-track" role="progressbar" aria-label="Time elapsed in your journey" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(journeyProgress)}><span style={{width: `${journeyProgress}%`}} /></div><div className="journey-dates"><span>2 DEC 2026</span><span>TODAY · {shortDate(today)}</span><span>31 DEC 2027</span></div></div><button className="countdown-link" type="button" onClick={() => onGo('goals')}>See my goals <span aria-hidden="true">↗</span></button></div></section>
+    {isPersonalAccount && <section className="year-path countdown-card" aria-label="Your 2027 focus"><div className="countdown-number"><strong>{daysRemaining < 0 ? '✓' : daysRemaining}</strong><span>{daysRemaining < 0 ? 'MILESTONE PASSED' : `${daysRemaining === 1 ? 'DAY' : 'DAYS'} LEFT`}</span></div><div className="countdown-content"><p className="kicker">YOUR JOURNEY · 31 DECEMBER 2027</p><h2>{daysRemaining < 0 ? 'Your next chapter starts here.' : daysRemaining === 0 ? 'Today is your milestone.' : 'Make today count.'}</h2><p>Choose one meaningful step. Study, build, connect and make room to rest.</p><div className="journey-progress"><div className="journey-stats"><span>{journeyDays} days planned</span><span>{today < '2026-12-02' ? 'Not started' : `Day ${Math.min(elapsedDays + 1, journeyDays)} of ${journeyDays}`}</span><span>{today > '2027-12-31' ? journeyDays : elapsedDays} days passed</span></div><div className="journey-track" role="progressbar" aria-label="Time elapsed in your journey" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(journeyProgress)}><span style={{width: `${journeyProgress}%`}} /></div><div className="journey-dates"><span>2 DEC 2026</span><span>TODAY · {shortDate(today)}</span><span>31 DEC 2027</span></div></div><button className="countdown-link" type="button" onClick={() => onGo('goals')}>See my goals <span aria-hidden="true">↗</span></button></div></section>}
     <div className="strip">{week.map(d => <button key={d} className={`day ${d === date ? 'on' : ''}`} onClick={() => setDate(d)}><small>{parse(d).toLocaleDateString(undefined, { weekday: 'short' })}</small><b>{parse(d).getDate()}</b>{activity.has(d) && <i aria-label="Activity recorded"/>}</button>)}</div>
     {date < today && <p>Past days are read-only.</p>}
     <fieldset disabled={date < today} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-    <Schedule date={date}/>
+    <Schedule date={date} isPersonalAccount={isPersonalAccount}/>
     <DailyReflection date={date} onSaved={() => undefined}/>
     </fieldset>
     <ReadingShelf/>
