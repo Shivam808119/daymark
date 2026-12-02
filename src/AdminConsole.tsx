@@ -5,17 +5,29 @@ import { failure } from './util';
 type Account = { id: string; email: string; created_at: string; last_sign_in_at: string | null };
 type Row = Record<string, unknown>;
 const labelFor = (key: string) => key.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase());
-const displayValue = (value: unknown): string => {
-  if (value === null || value === undefined || value === '') return '—';
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-  if (Array.isArray(value)) return value.map(displayValue).join(' · ') || '—';
-  if (typeof value === 'object') return JSON.stringify(value, null, 2);
-  return String(value);
-};
+const friendlyNames: Record<string, string> = { schedule_days: 'Daily plan', schedule_templates: 'Routine', daily_reflections: 'Journal entry', reading_links: 'Reading library', reading_log: 'Reading activity', goal_steps: 'Goal step', book_subjects: 'Subject', book_notes: 'Book note', recurring_expenses: 'Recurring expense' };
+const labelForRecord = (table: string) => friendlyNames[table] ?? labelFor(table);
+function ValueView({ value, field }: { value: unknown; field?: string }) {
+  if (value === null || value === undefined || value === '') return <span className="admin-muted">—</span>;
+  if (typeof value === 'boolean') return <span className={value ? 'admin-pill done' : 'admin-pill'}>{value ? 'Completed' : 'Not completed'}</span>;
+  if (Array.isArray(value)) {
+    if (!value.length) return <span className="admin-muted">Nothing recorded</span>;
+    if (field === 'completed' && value.every(v => typeof v === 'string')) return <span className="admin-pill done">✓ {value.length} {value.length === 1 ? 'activity' : 'activities'} completed</span>;
+    return <div className="admin-item-list">{value.map((item, i) => <div className="admin-item" key={i}><ValueView value={item}/></div>)}</div>;
+  }
+  if (typeof value === 'object') {
+    const obj = value as Row;
+    if (typeof obj.title === 'string') return <div className="admin-item-content"><div><strong>{obj.title}</strong>{typeof obj.time === 'string' && <small>{obj.time}</small>}{typeof obj.kind === 'string' && <small>{labelFor(obj.kind)}</small>}</div>{typeof obj.done === 'boolean' && <span className={obj.done ? 'admin-pill done' : 'admin-pill'}>{obj.done ? '✓ Completed' : 'Planned'}</span>}</div>;
+    return <dl className="admin-nested">{Object.entries(obj).filter(([key, v]) => key !== 'id' && !key.endsWith('_id') && v !== null).map(([key,v]) => <div key={key}><dt>{labelFor(key)}</dt><dd><ValueView value={v} field={key}/></dd></div>)}</dl>;
+  }
+  if (typeof value === 'string' && field === 'mode') return <span className="admin-pill">{value === 'home' ? '⌂ Home day' : value === 'college' ? '▤ College day' : value}</span>;
+  return <>{String(value)}</>;
+}
 function RecordCard({ row, table, onDelete }: { row: Row; table: string; onDelete: () => void }) {
-  const entries = Object.entries(row).filter(([key, value]) => !['id','user_id','created_at','updated_at'].includes(key) && value !== null && value !== '');
-  const metadata = Object.entries(row).filter(([key]) => ['id','user_id','created_at','updated_at'].includes(key));
-  return <article className="admin-record"><div className="admin-record-top"><span className="admin-record-icon">✦</span><div><small>ACCOUNT RECORD</small><h3>{labelFor(table)}</h3></div></div><dl className="admin-fields">{entries.length ? entries.map(([key,value]) => <div key={key}><dt>{labelFor(key)}</dt><dd>{displayValue(value)}</dd></div>) : <div><dd>No additional details.</dd></div>}</dl><details className="admin-details"><summary>Record details</summary><dl className="admin-fields">{metadata.map(([key,value]) => <div key={key}><dt>{labelFor(key)}</dt><dd>{displayValue(value)}</dd></div>)}</dl></details>{!['books','schedule_days'].includes(table) ? <button className="btn ghost admin-delete" onClick={onDelete}>Delete record</button> : <small>File-backed records must be managed in the regular app.</small>}</article>;
+  const isMetadata = (key: string) => key === 'id' || key.endsWith('_id') || ['created_at','updated_at','board_path'].includes(key);
+  const entries = Object.entries(row).filter(([key, value]) => !isMetadata(key) && value !== null && value !== '');
+  const metadata = Object.entries(row).filter(([key]) => isMetadata(key));
+  return <article className="admin-record"><div className="admin-record-top"><span className="admin-record-icon">✦</span><div><small>ACCOUNT RECORD</small><h3>{labelForRecord(table)}</h3></div></div><dl className="admin-fields">{entries.length ? entries.map(([key,value]) => <div key={key}><dt>{key === 'targets' ? 'Priorities' : key === 'blocks' ? 'Study windows' : key === 'completed' && table === 'schedule_days' ? 'Routine progress' : labelFor(key)}</dt><dd><ValueView value={value} field={key}/>{key === 'completed' && table === 'schedule_days' && Array.isArray(value) && value.length > 0 && <small className="admin-muted admin-note">Activity names are based on the routine and may have changed since this day.</small>}</dd></div>) : <div><dd>No additional details.</dd></div>}</dl><details className="admin-details"><summary>Record details</summary><dl className="admin-fields">{metadata.map(([key,value]) => <div key={key}><dt>{labelFor(key)}</dt><dd><ValueView value={value}/></dd></div>)}</dl></details>{!['books','schedule_days'].includes(table) ? <button className="btn ghost admin-delete" onClick={onDelete}>Delete record</button> : <small>File-backed records must be managed in the regular app.</small>}</article>;
 }
 const CATEGORIES = [
   { title: 'Daily life', items: [['daily_reflections', 'Journal'], ['schedule_days', 'Daily plans'], ['schedule_templates', 'Routines']] },
