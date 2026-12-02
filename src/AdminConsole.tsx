@@ -1,0 +1,59 @@
+import { useEffect, useState } from 'react';
+import { supabase } from './lib/supabase';
+import { failure } from './util';
+
+type Account = { id: string; email: string; created_at: string; last_sign_in_at: string | null };
+type Row = Record<string, unknown>;
+const TABLES = ['tasks','daily_reflections','goals','goal_steps','books','book_subjects','book_notes','book_sections','expenses','recurring_expenses','reading_log','reading_links','schedule_days','schedule_templates','daily_habits','habits','routine_tasks','weekly_reviews','weekly_milestones','focus_sessions','knowledge_items','workout_templates','workout_plans','meal_templates','meal_plans','daily_wellness_checks'];
+
+export function AdminConsole() {
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [account, setAccount] = useState('');
+  const [table, setTable] = useState('tasks');
+  const [records, setRecords] = useState<Row[]>([]);
+  const [error, setError] = useState('');
+  const [offset, setOffset] = useState(0);
+  const [mfaId, setMfaId] = useState('');
+  const [qr, setQr] = useState('');
+  const [code, setCode] = useState('');
+  const [verified, setVerified] = useState(false);
+  async function checkMfa() {
+    const { data, error } = await supabase!.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (error) throw error;
+    setVerified(data.currentLevel === 'aal2');
+    const factors = await supabase!.auth.mfa.listFactors();
+    if (factors.error) throw factors.error;
+    setMfaId(factors.data.totp.find(f => f.status === 'verified')?.id ?? '');
+  }
+  useEffect(() => { void checkMfa().catch(e => setError(failure(e))); }, []);
+  async function enroll() {
+    try {
+      const { data, error } = await supabase!.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Daymark admin' });
+      if (error) throw error;
+      setMfaId(data.id); setQr(data.totp.qr_code); setError('');
+    } catch (e) { setError(failure(e)); }
+  }
+  async function verify() {
+    try {
+      const { error } = await supabase!.auth.mfa.challengeAndVerify({ factorId: mfaId, code });
+      if (error) throw error;
+      setQr(''); setCode(''); await checkMfa(); setError('');
+    } catch (e) { setError(failure(e)); }
+  }
+  async function loadAccounts() {
+    try { const { data, error } = await supabase!.rpc('daymark_admin_users'); if (error) throw error; setAccounts((data ?? []) as Account[]); setError(''); }
+    catch (e) { setError(failure(e)); }
+  }
+  useEffect(() => { if (verified) void loadAccounts(); }, [verified]);
+  async function loadRecords(user = account, name = table, start = offset) {
+    if (!user) return;
+    try { const { data, error } = await supabase!.rpc('daymark_admin_records', { p_user: user, p_table: name, p_offset: start }); if (error) throw error; setRecords((data ?? []) as Row[]); setError(''); }
+    catch (e) { setError(failure(e)); }
+  }
+  async function deleteRecord(row: Row) {
+    if (typeof row.id !== 'string' || !window.confirm(`Permanently delete this ${table} record for the selected account? Related records may also be deleted. This cannot be undone.`)) return;
+    try { const { data, error } = await supabase!.rpc('daymark_admin_delete_record', { p_user: account, p_table: table, p_id: row.id }); if (error) throw error; if (!data) throw new Error('The record was not found.'); await loadRecords(); }
+    catch (e) { setError(failure(e)); }
+  }
+  return <section className="admin-console"><header className="admin-header"><p className="kicker">PRIVATE ADMINISTRATION</p><h1>Daymark control room.</h1><p>Manage accounts and review records with an authenticated administrator session.</p></header>{error && <p role="alert" className="error">{error}</p>}{!verified ? <article className="panel admin-security"><h2>Verify your identity</h2><p>Use an authenticator app to access administration. Your second factor stays with you.</p>{!mfaId && <button className="btn" onClick={() => void enroll()}>Set up authenticator</button>}{qr && <div className="admin-qr"><img src={qr} alt="Authenticator setup QR code"/><p>Scan this code with your authenticator app.</p></div>}{mfaId && <><label>Six-digit code<input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value)} maxLength={6}/></label><button className="btn" onClick={() => void verify()}>Verify and continue</button></>}</article> : <><div className="admin-stats"><article className="panel"><small>ACCOUNTS</small><h2>{accounts.length}</h2><p>Accounts in this view</p></article><article className="panel"><small>ACCESS</small><h2>Protected</h2><p>Administrator session verified</p></article></div><div className="admin-grid"><article className="panel"><h2>Accounts</h2><p>Select an account to inspect its records.</p><div className="admin-accounts">{accounts.map(u => <button className={u.id === account ? 'on' : ''} key={u.id} onClick={() => { setAccount(u.id); setOffset(0); void loadRecords(u.id, table, 0); }}><strong>{u.email || 'No email'}</strong><small>Joined {new Date(u.created_at).toLocaleDateString()}</small></button>)}</div><a className="btn ghost" href="https://supabase.com/dashboard/project/cwdgxsvzqcyowwmvukym/auth/users" target="_blank" rel="noreferrer">Manage accounts in Supabase ↗</a></article><article className="panel"><h2>Account records</h2><p>Choose a category. Actions are recorded in the security log.</p><label>Category<select value={table} onChange={e => { setTable(e.target.value); setOffset(0); void loadRecords(account, e.target.value, 0); }}>{TABLES.map(t => <option key={t} value={t}>{t.replaceAll('_',' ')}</option>)}</select></label>{!account ? <p className="empty">Choose an account to begin.</p> : <><div className="admin-records">{records.map((r,i) => <div className="admin-record" key={String(r.id ?? i)}><pre>{JSON.stringify(r, null, 2)}</pre>{!['books', 'schedule_days'].includes(table) ? <button className="btn ghost" onClick={() => void deleteRecord(r)}>Delete record</button> : <small>File-backed records must be managed in the regular app.</small>}</div>)}{!records.length && <p className="empty">No records in this category.</p>}</div><div className="admin-pagination"><button className="btn ghost" disabled={offset === 0} onClick={() => { const n=Math.max(0,offset-50); setOffset(n); void loadRecords(account,table,n); }}>Previous</button><span>From {offset+1}</span><button className="btn ghost" disabled={records.length < 50} onClick={() => { const n=offset+50; setOffset(n); void loadRecords(account,table,n); }}>Next</button></div></>}</article></div></>}</section>;
+}

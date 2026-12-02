@@ -5,6 +5,7 @@ import { isoToday } from './lib/planning';
 import { isConfigured, supabase } from './lib/supabase';
 import type { Reflection } from './lib/types';
 import { Backup } from './Backup';
+import { AdminConsole } from './AdminConsole';
 import { Books } from './Books';
 import { Expenses } from './Expenses';
 import { Goals } from './Goals';
@@ -70,7 +71,7 @@ function Auth() {
     } catch (err) { setMessage(failure(err)); }
   }
   return <main className="auth"><section><span className="orb">D</span><p className="kicker" style={{ color: '#b9cbbc' }}>DAYMARK</p><h1>Make space<br/>for a better day.</h1><blockquote>“Small days become a life.”</blockquote><ul><li>Follow your daily study timetable</li><li>Track goals and reflect on your progress</li><li>Keep your books, notes and money organized</li></ul></section>
-    <form onSubmit={submit}><p className="kicker">WELCOME</p><h2>{forgot ? 'Reset your password' : signup ? 'Start your diary' : 'Welcome back'}</h2><label>Email<input type="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>{!forgot && <label>Password<input type="password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} required /></label>}<button className="btn">{forgot ? 'Send reset link' : signup ? 'Create account' : 'Enter Daymark'}</button>{message && <small className="error">{message}</small>}{!signup && <button className="plain" type="button" onClick={() => { setForgot(!forgot); setMessage(''); }}>{forgot ? 'Back to sign in' : 'Forgot password?'}</button>}{!forgot && <button className="plain" type="button" onClick={() => { setSignup(!signup); setMessage(''); }}>{signup ? 'Already have an account? Sign in' : 'New here? Create an account'}</button>}</form>
+    <form onSubmit={submit}><p className="kicker">WELCOME</p><h2>{forgot ? 'Reset your password' : signup ? 'Start your diary' : 'Welcome back'}</h2><label>Email<input type="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>{!forgot && <label>Password<input type="password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} required /></label>}<button className="btn">{forgot ? 'Send reset link' : signup ? 'Create account' : 'Enter Daymark'}</button>{message && <small className="error">{message}</small>}{signup && <small>Daymark stores your entries in your account. The site administrator can access account data for administration and support.</small>}{!signup && <button className="plain" type="button" onClick={() => { setForgot(!forgot); setMessage(''); }}>{forgot ? 'Back to sign in' : 'Forgot password?'}</button>}{!forgot && <button className="plain" type="button" onClick={() => { setSignup(!signup); setMessage(''); }}>{signup ? 'Already have an account? Sign in' : 'New here? Create an account'}</button>}</form>
   </main>;
 }
 
@@ -91,7 +92,7 @@ function ResetPassword({ onDone }: { onDone: () => void }) {
 const SIDE: [Page, IconName, string][] = [['today', 'today', 'Today'], ['goals', 'goals', 'Goals'], ['review', 'review', 'Review'], ['week', 'week', 'Weekly'], ['books', 'books', 'Books'], ['expenses', 'expenses', 'Expenses']];
 const TABS: [Page, IconName, string][] = [['today', 'today', 'Today'], ['goals', 'goals', 'Goals'], ['books', 'books', 'Books'], ['expenses', 'expenses', 'Money']];
 const MORE: [Page, IconName, string][] = [['review', 'review', 'Review'], ['week', 'week', 'Weekly'], ['settings', 'settings', 'Settings']];
-const TITLES: Record<Page, string> = { today: 'Today', schedule: 'Today', goals: 'Goals', review: 'Review', week: 'Weekly summary', books: 'Library', expenses: 'Expenses', settings: 'Settings' };
+const TITLES: Record<Page, string> = { today: 'Today', schedule: 'Today', goals: 'Goals', review: 'Review', week: 'Weekly summary', books: 'Library', expenses: 'Expenses', settings: 'Settings', admin: 'Administration' };
 
 function Layout({ userId, userName, theme, setTheme }: { userId: string; userName: string; theme: Theme; setTheme: (t: Theme) => void }) {
   setScheduleUser(userId);
@@ -119,7 +120,9 @@ function Layout({ userId, userName, theme, setTheme }: { userId: string; userNam
         : page === 'week' ? <Weekly/>
         : page === 'books' ? <Books/>
         : page === 'expenses' ? <Expenses/>
+        : page === 'admin' && userId === PERSONAL_ACCOUNT_ID ? <AdminConsole/>
         : <Settings theme={theme} setTheme={setTheme}/>}
+      {page === 'settings' && userId === PERSONAL_ACCOUNT_ID && <button className="btn ghost" onClick={() => go('admin')}>Open administrator console →</button>}
     </main>
     <div className="tabbar" role="navigation" aria-label="Main">{TABS.map(([id, icon, label]) => <button key={id} className={page === id ? 'on' : ''} onClick={() => go(id)}><Icon n={icon} size={22}/><span>{label}</span></button>)}<button className={more || page === 'review' || page === 'week' || page === 'settings' ? 'on' : ''} onClick={() => setMore(!more)}><Icon n="more" size={22}/><span>More</span></button></div>
     {more && <div className="sheet-wrap" onClick={() => setMore(false)}><div className="sheet more-sheet" role="dialog" aria-label="More" onClick={e => e.stopPropagation()}><div className="more-grid">{MORE.map(([id, icon, label]) => <button key={id} onClick={() => go(id)}><Icon n={icon} size={24}/><span>{label}</span></button>)}<button onClick={() => { setMore(false); setSearching(true); }}><Icon n="search" size={24}/><span>Search</span></button><button onClick={toggleTheme}><Icon n={theme === 'dark' ? 'sun' : 'moon'} size={24}/><span>{theme === 'dark' ? 'Light' : 'Dark'}</span></button><button onClick={() => void supabase?.auth.signOut()}><Icon n="logout" size={24}/><span>Sign out</span></button></div></div></div>}
