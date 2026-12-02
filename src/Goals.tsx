@@ -21,6 +21,7 @@ export function Goals() {
   const [steps, setSteps] = useState<GoalStep[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [roadmapOpen, setRoadmapOpen] = useState(false);
   const [cat, setCat] = useState('all');
   const [status, setStatus] = useState('active');
   const [query, setQuery] = useState('');
@@ -72,11 +73,28 @@ export function Goals() {
       form.reset(); setSelected(id); setStatus('active'); setCat('all'); setAdding(false);
     });
   }
+  async function addRoadmap(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const values = new FormData(form);
+    const title = String(values.get('vision') ?? '').trim();
+    const milestones = [['5 years', 'five'], ['1 year', 'year'], ['1 month', 'month'], ['1 week', 'week'], ['Today', 'day']].map(([label, key]) => ({ label, value: String(values.get(key) ?? '').trim() })).filter(item => item.value);
+    if (!title || !milestones.length) { setMsg('Add a direction and at least one small step.'); return; }
+    const id = crypto.randomUUID();
+    const target = String(values.get('deadline'));
+    if (target < today) { setMsg('Choose a target date on or after today.'); return; }
+    await run(async () => {
+      await saveOwned('goals', { id, title, category: 'career', notes: 'A direction to revisit and adjust as you learn.', start_date: today, deadline: target, priority: 'medium', status: 'active', completion_percentage: 0 });
+      await upsertMany('goal_steps', milestones.map(item => ({ goal_id: id, title: `${item.label}: ${item.value}`, done: false })));
+      setSelected(id); setYear(parse(today).getFullYear()); setStatus('active'); setCat('all'); setQuery(''); setRoadmapOpen(false); form.reset();
+    });
+  }
   function remove(g: G) {
     if (window.confirm(`Delete “${g.title}” and its milestones permanently?`)) void run(async () => { await removeOwned('goals', g.id); setSelected(null); });
   }
   return <section className="goals-page">
     <Title eyebrow="Your personal roadmap" title="Build a life you're proud of." text="Big dreams become real through the next small step. Pick a goal and move it forward." />
+    <section className="panel roadmap-guide"><div><span className="goal-overline">FROM DIRECTION TO ACTION</span><h2>Start with the next step.</h2><p>Your ten-year vision can be a guess. Choose a direction, then work backwards. You can change it as you learn.</p><button type="button" className="chip on" onClick={() => setRoadmapOpen(v => !v)}>{roadmapOpen ? 'Close roadmap' : 'Build my roadmap →'}</button></div>{roadmapOpen && <form onSubmit={addRoadmap} className="roadmap-form"><label>Long-term direction<input name="vision" required maxLength={150} placeholder="e.g. Become an engineer who builds useful AI products" /></label><label>Target date<input name="deadline" type="date" required defaultValue={`${parse(today).getFullYear() + 10}-12-31`} /></label><label>In 5 years <input name="five" placeholder="What ability or experience could you have?" maxLength={150}/></label><label>In 1 year <input name="year" placeholder="What could you build or learn this year?" maxLength={150}/></label><label>This month <input name="month" placeholder="What milestone would move you closer?" maxLength={150}/></label><label>This week <input name="week" placeholder="What can you realistically finish?" maxLength={150}/></label><label>Today <input name="day" placeholder="What is one small next action?" maxLength={150}/></label><p>Fill in only what you know. These become milestones you can check, remove or replace; add today’s action to your Today priorities when you are ready.</p><button className="btn">Save roadmap as a goal</button></form>}</section>
     <div className="yearbar">
       <button className="chip" onClick={() => setYear(y => y - 1)}>‹ Previous</button>
       <b>{year} ROADMAP</b>

@@ -42,7 +42,7 @@ export const COLLEGE: Block[] = [
 
 let scheduleUserId = '';
 export function setScheduleUser(id: string) { scheduleUserId = id; }
-const defaultRecord = (date: string): DayRecord => ({ entry_date: date, mode: 'home', completed: [], targets: [], board_note: '', board_path: null });
+const defaultRecord = (date: string): DayRecord => ({ entry_date: date, mode: 'home', completed: [], targets: date >= isoToday() ? [{ title: 'Record yourself · English practice', done: false }, { title: 'Workout or movement', done: false }] : [], board_note: '', board_path: null });
 const key = (date: string) => `daymark-schedule-${scheduleUserId}-${date}`;
 type Templates = Record<Mode, Block[]>;
 const emptyTemplates = (): Templates => ({ home: [], college: [] });
@@ -294,6 +294,7 @@ export function Schedule({ date }: { date: string }) {
     </div>
     <div className="daily-workspace"><article className="panel focus-plan">
       <div className="focus-plan-head"><div><p className="kicker">02 · CHOOSE YOUR FOCUS</p><h2>Three things that matter.</h2><p>Choose up to three meaningful priorities. Progress counts, even if your day changes.</p></div><span>{record.targets.filter(t => t.done).length} / {record.targets.length} done</span></div>
+      <div className="daily-suggestions"><strong>DAILY PRACTICE</strong><p>Pick what fits today. Your checked and unchecked priorities appear in Review.</p>{['Record yourself · English practice', 'Workout or movement'].map(title => <button type="button" className="chip" key={title} disabled={record.targets.length >= 3 || record.targets.some(t => t.title.toLowerCase() === title.toLowerCase())} onClick={() => void persist({ ...record, targets: [...record.targets, { title, done: false }] })}>+ {title}</button>)}</div>
       <form className="priority-simple" onSubmit={e => { e.preventDefault(); if (!newGoal.trim() || record.targets.length >= 3) return; void persist({ ...record, targets: [...record.targets, { title: newGoal.trim(), done: false }] }); setNewGoal(''); }}><input aria-label="New daily priority" placeholder="What would make today meaningful?" value={newGoal} onChange={e => setNewGoal(e.target.value)} required disabled={record.targets.length >= 3}/><button className="btn" disabled={record.targets.length >= 3}>+ Add priority</button></form>
       <div className="priority-list">{record.targets.map((t, i) => <div className={`priority-item ${t.done ? 'is-finished' : ''}`} key={i}><input aria-label={`Complete ${t.title}`} type="checkbox" checked={t.done} onChange={() => void persist({ ...record, targets: record.targets.map((x, ix) => ix === i ? { ...x, done: !x.done } : x) })}/><div><b>{t.title}</b></div><button className="plain" aria-label={`Remove ${t.title}`} onClick={() => void persist({ ...record, targets: record.targets.filter((_, ix) => ix !== i) })}>×</button></div>)}</div>{!record.targets.length && <p className="priority-empty">✦ Start small. One priority is enough.</p>}
     </article>
