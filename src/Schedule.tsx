@@ -42,8 +42,18 @@ export const COLLEGE: Block[] = [
 
 const PERSONAL_ACCOUNT_ID = '5890ff3f-45f5-4b14-9eb5-9e99cf2d7cfc';
 let scheduleUserId = '';
-export function setScheduleUser(id: string) { scheduleUserId = id; }
-const defaultRecord = (date: string): DayRecord => ({ entry_date: date, mode: 'home', completed: [], targets: scheduleUserId === PERSONAL_ACCOUNT_ID && date >= isoToday() ? [{ title: 'Record yourself · English practice', done: false }, { title: 'Workout or movement', done: false }] : [], board_note: '', board_path: null });
+export function setScheduleUser(id: string) {
+  scheduleUserId = id;
+  if (id === PERSONAL_ACCOUNT_ID && store.get('daymark-reset-20261205-' + id) !== 'done') {
+    try {
+      for (const name of Object.keys(localStorage)) {
+        if (name.startsWith(`daymark-schedule-${id}-`) || name === 'daymark-budget' || name.startsWith('daymark-mood-')) localStorage.removeItem(name);
+      }
+      store.set('daymark-reset-20261205-' + id, 'done');
+    } catch { /* Cloud data is still authoritative when available. */ }
+  }
+}
+const defaultRecord = (date: string): DayRecord => ({ entry_date: date, mode: 'home', completed: [], targets: scheduleUserId === PERSONAL_ACCOUNT_ID && date >= '2026-12-05' && date >= isoToday() ? [{ title: 'Record yourself · English practice', done: false }, { title: 'Workout or movement', done: false }] : [], board_note: '', board_path: null });
 const key = (date: string) => `daymark-schedule-${scheduleUserId}-${date}`;
 type Templates = Record<Mode, Block[]>;
 const emptyTemplates = (): Templates => ({ home: [], college: [] });
@@ -101,9 +111,7 @@ export async function loadScheduleHistory(): Promise<DayRecord[]> {
   } catch { /* Device storage may be restricted. */ }
   try {
     const cloud = await listOwned<DayRecord>('schedule_days');
-    const merged = new Map(local.map(row => [row.entry_date, row]));
-    cloud.forEach(row => merged.set(row.entry_date, row));
-    return [...merged.values()];
+    return cloud;
   } catch { return local; }
 }
 function saveCache(row: DayRecord) {
@@ -260,6 +268,7 @@ export function Schedule({ date, isPersonalAccount }: { date: string; isPersonal
       const rows = await listOwned<DayRecord>('schedule_days');
       const cloud = rows.find(r => r.entry_date === day);
       if (cloud) { setRecord(cloud); saveCache(cloud); }
+      else { const fresh = defaultRecord(day); setRecord(fresh); saveCache(fresh); }
       setSyncReady(true);
     } catch { setSyncReady(false); setMessage('Schedule is saved on this device. Run the new Supabase SQL migration to sync between devices.'); }
   }, []);
