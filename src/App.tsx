@@ -256,18 +256,6 @@ function ReadingShelf() {
 function DailyReflection({ date, onSaved }: { date: string; onSaved: () => void }) {
   const [form, setForm] = useState({ target: '', done: '', learned: '', next: '' });
   const [message, setMessage] = useState('');
-  const [topGoals, setTopGoals] = useState<{ title: string; done: boolean }[]>([]);
-  useEffect(() => {
-    let valid = true;
-    const refresh = () => { void loadScheduleHistory().then(rows => {
-      if (valid) setTopGoals(rows.find(r => r.entry_date === date)?.targets ?? []);
-    }); };
-    refresh();
-    window.addEventListener('daymark-schedule-changed', refresh);
-    return () => { valid = false; window.removeEventListener('daymark-schedule-changed', refresh); };
-  }, [date]);
-  const goalLines = topGoals.map(g => `• ${g.title}`).join('\n');
-  const completedLines = topGoals.filter(g => g.done).map(g => `• ${g.title}`).join('\n');
   useEffect(() => {
     let valid = true;
     setForm({ target: '', done: '', learned: '', next: '' });
@@ -287,14 +275,11 @@ function DailyReflection({ date, onSaved }: { date: string; onSaved: () => void 
   }, [date]);
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const planned = goalLines ? `Top goals:\n${goalLines}${form.target.trim() ? `\n\nOther plans:\n${form.target.trim()}` : ''}` : form.target;
-    const achieved = completedLines ? `Checked goals:\n${completedLines}${form.done.trim() ? `\n\nOther accomplishments:\n${form.done.trim()}` : ''}` : form.done;
-    try { await saveReflection({ entry_date: date, daily_target: planned, completed: achieved, learned: form.learned, improve_tomorrow: form.next }); setMessage('Reflection saved ✓'); window.dispatchEvent(new Event('daymark-schedule-changed')); onSaved(); }
+    try { await saveReflection({ entry_date: date, daily_target: form.target, completed: form.done, learned: form.learned, improve_tomorrow: form.next }); setMessage('Reflection saved ✓'); window.dispatchEvent(new Event('daymark-schedule-changed')); onSaved(); }
     catch (err) { setMessage(failure(err)); }
   }
   return <form className="panel diary-panel" onSubmit={save}>
     <div className="diary-heading"><div><p className="kicker">YOUR DAILY JOURNAL · {shortDate(date)}</p><h2>A little space for you.</h2><p>Write honestly. Your thoughts, small wins and lessons all belong here.</p></div><span aria-hidden="true">✳</span></div>
-    <div className="diary-context"><div><small>PLANNED</small><p>{topGoals.length ? topGoals.map(g => g.title).join(' · ') : 'Your priorities will appear here.'}</p></div><div><small>COMPLETED</small><p>{topGoals.some(g => g.done) ? topGoals.filter(g => g.done).map(g => g.title).join(' · ') : 'Check a priority to see it here.'}</p></div></div>
     <label className="diary-main">Dear diary <span>How are you feeling? What stayed with you today?</span><textarea rows={7} value={form.learned} onChange={e => setForm(p => ({ ...p, learned: e.target.value }))} placeholder="Start anywhere. This space is yours…"/></label>
     <div className="reflection-bottom"><button className="btn">Save journal</button><span className="ok" role="status">{message}</span></div>
   </form>;

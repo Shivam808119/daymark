@@ -315,7 +315,7 @@ export function Schedule({ date, isPersonalAccount }: { date: string; isPersonal
     <div className="routine-manage-bar"><div><b>My routine</b><p>Adjust a session for this date, or change your recurring routine.</p></div><button className="chip on" onClick={() => { setEditingRoutine(v => !v); setEditBlockId(null); setEditScope('day'); }}>{editingRoutine ? 'Close editor' : '✎ Edit timetable'}</button></div>
     {editingRoutine && <section className="panel routine-editor">
       <div className="schedule-section-heading"><h2>{editBlockId ? 'Edit this activity' : 'Add an activity'}</h2><span>{record.mode === 'home' ? 'Home day' : 'College day'}</span></div>
-      <label>Apply changes to <select value={editScope} onChange={e => { setEditScope(e.target.value as 'day' | 'routine'); setEditBlockId(null); }}><option value="day">This day only</option><option value="routine">Every {record.mode} day</option></select></label>
+      <label className="routine-scope"><span>APPLY CHANGES TO</span><select value={editScope} onChange={e => { setEditScope(e.target.value as 'day' | 'routine'); setEditBlockId(null); }}><option value="day">This day only</option><option value="routine">Every {record.mode} day</option></select></label>
       <form className="routine-edit-form" onSubmit={commitBlock}>
         <label>Activity title<input value={draftBlock.title} onChange={e => setDraftBlock(v => ({ ...v, title: e.target.value }))} placeholder="e.g. Study Python or morning workout" required maxLength={150}/></label>
         <label>Starts at<input type="time" required value={draftBlock.starts} onChange={e => setDraftBlock(v => ({ ...v, starts: e.target.value }))}/></label>
