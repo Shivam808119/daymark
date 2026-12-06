@@ -15,6 +15,15 @@ const percentage = (g: G, all: GoalStep[]) => {
   return steps.length ? Math.round(steps.filter(s => s.done).length / steps.length * 100) : Math.min(100, Math.max(0, Number(g.completion_percentage ?? 0)));
 };
 const dateLabel = (date?: string | null) => date ? new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'No deadline';
+type ParsedMilestone = { date?: string; topic?: string; detail: string };
+function parseMilestone(title: string, startDate?: string | null): ParsedMilestone {
+  const full = /^(\d{4}-\d{2}-\d{2})\s*[—–-]\s*(?:(.+?):\s*)?(.*)$/.exec(title);
+  if (full) return { date: full[1], topic: full[2], detail: full[3] };
+  const short = /^(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?:\s+(\d{4}))?\s*[—–-]\s*(.*)$/i.exec(title);
+  if (short) { const month = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(short[2].toLowerCase()) + 1; const year = short[3] || startDate?.slice(0,4); if (year) return { date: `${year}-${String(month).padStart(2,'0')}-${short[1].padStart(2,'0')}`, detail: short[4] }; }
+  return { detail: title };
+}
+const displayMilestoneDate = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 export function Goals() {
   const [year, setYear] = useState(parse(isoToday()).getFullYear());
   const [goals, setGoals] = useState<G[]>([]);
@@ -49,7 +58,7 @@ export function Goals() {
     return true;
   });
   const focused = filtered.find(g => g.id === selected) ?? filtered[0];
-  const focusSteps = focused ? steps.filter(s => s.goal_id === focused.id) : [];
+  const focusSteps = focused ? steps.filter(s => s.goal_id === focused.id).sort((a, b) => { const ad = parseMilestone(a.title, focused.start_date).date; const bd = parseMilestone(b.title, focused.start_date).date; return ad && bd ? ad.localeCompare(bd) : 0; }) : [];
   const focusProgress = focused ? percentage(focused, steps) : 0;
   const today = isoToday();
   const active = yearGoals.filter(g => !completed(g) && g.status !== 'archived' && g.status !== 'paused');
@@ -125,11 +134,11 @@ export function Goals() {
         <div className="goal-focus-header"><span className="goal-overline">FOCUS MODE · {emoji(focused.category)} {(focused.category ?? 'personal').toUpperCase()}</span><div className="goal-header-actions"><span className={`goal-focus-status ${completed(focused) ? 'is-done' : ''}`}>{completed(focused) ? '✓ Achieved' : focused.status === 'paused' ? 'Paused' : focused.status === 'archived' ? 'Archived' : remainingDays !== null && remainingDays < 0 ? 'Needs attention' : 'In progress'}</span><button type="button" className="goal-edit-toggle" aria-label={manageOpen ? 'Close goal management' : 'Manage goal'} aria-expanded={manageOpen} onClick={() => { setEditTitle(focused.title); setManageOpen(v => !v); }}>✎</button></div></div>
         <h2>{focused.title}</h2>{manageOpen && <form className="goal-rename" onSubmit={e => { e.preventDefault(); if (editTitle.trim() && editTitle.trim() !== focused.title) void run(() => updateOwned('goals', focused.id, { title: editTitle.trim() })); }}><label htmlFor="goal-title-edit">Goal name</label><div><input id="goal-title-edit" value={editTitle} onChange={e => setEditTitle(e.target.value)} maxLength={200}/><button className="chip" disabled={!editTitle.trim() || editTitle.trim() === focused.title}>Save name</button></div></form>}
         <div className="goal-focus-progress"><div className="goal-focus-number"><strong>{focusProgress}%</strong><span>complete</span></div><div className="goal-focus-progress-body"><div className="goal-progress-track"><i style={{ width: `${focusProgress}%` }}/></div><p>{focusSteps.length ? `${focusSteps.filter(s => s.done).length} / ${focusSteps.length} steps completed` : 'Add milestones to see automatic progress'}</p><small>{dateLabel(focused.start_date)} – {dateLabel(focused.deadline)}</small></div></div>
-        {!completed(focused) && nextStep && <div className="goal-next"><span>✦ YOUR NEXT MOVE</span><p>{nextStep.title}</p><button className="btn" onClick={() => void run(() => updateOwned('goal_steps', nextStep.id, { done: true }))}>Mark done ✓</button></div>}
+        {!completed(focused) && nextStep && <div className="goal-next"><span>✦ YOUR NEXT MOVE</span><p>{parseMilestone(nextStep.title, focused.start_date).topic && <small>{parseMilestone(nextStep.title, focused.start_date).topic}</small>}{parseMilestone(nextStep.title, focused.start_date).detail}</p>{parseMilestone(nextStep.title, focused.start_date).date && <time className="goal-next-date" dateTime={parseMilestone(nextStep.title, focused.start_date).date}>◷ {displayMilestoneDate(parseMilestone(nextStep.title, focused.start_date).date!)}</time>}<button className="btn" onClick={() => void run(() => updateOwned('goal_steps', nextStep.id, { done: true }))}>Mark done ✓</button></div>}
         {focused.notes && <div className="goal-focus-notes"><button className="plain" onClick={() => setNotesOpen(v => !v)}>{notesOpen ? '▴ Hide your vision' : '▾ Read your vision & notes'}</button>{notesOpen && <p>{focused.notes}</p>}</div>}
         <div className="goal-milestone-heading"><div><h3>Your milestones</h3><p>Turn each small action into a win.</p></div><b>{focusSteps.filter(s => s.done).length} / {focusSteps.length}</b></div>
         {manageOpen && <GoalTopics goalId={focused.id}/>}
-        <MilestoneList steps={focusSteps} manageOpen={manageOpen} run={run}/>
+        <MilestoneList steps={focusSteps} startDate={focused.start_date} manageOpen={manageOpen} run={run}/>
         {manageOpen && <><form className="goal-milestone-add" onSubmit={e => { e.preventDefault(); if (!newStep.trim()) return; const title = newStep.trim(); setNewStep(''); void run(() => saveOwned('goal_steps', { goal_id: focused.id, title, done: false })); }}><input value={newStep} onChange={e => setNewStep(e.target.value)} placeholder="What's the next small step?"/><button className="btn" disabled={!newStep.trim()}>+ Add step</button></form>
         {!focusSteps.length && splitItems(focused.notes ?? '').length >= 2 && <button className="chip" onClick={() => void run(() => upsertMany('goal_steps', splitItems(focused.notes ?? '').map(title => ({ goal_id: focused.id, title, done: false }))))}>Turn notes into a checklist</button>}
         {!focusSteps.length && <div className="goal-manual"><span>Or set progress manually</span><button className="chip" onClick={() => void run(() => updateOwned('goals', focused.id, { completion_percentage: Math.max(0, focusProgress - 10) }))}>−10%</button><button className="chip" onClick={() => void run(() => updateOwned('goals', focused.id, { completion_percentage: Math.min(100, focusProgress + 10) }))}>+10%</button></div>}
@@ -139,16 +148,20 @@ export function Goals() {
   </section>;
 }
 
-function MilestoneList({ steps, manageOpen, run }: { steps: GoalStep[]; manageOpen: boolean; run: (action: () => Promise<unknown>) => Promise<void> }) {
-  const parsed = steps.map((step, index) => {
-    const match = /^(\d{4}-\d{2}-\d{2})\s*[—–-]\s*([^:]+):\s*(.*)$/.exec(step.title);
-    return { step, index, date: match?.[1], topic: match?.[2], detail: match?.[3] || step.title };
-  });
+function MilestoneList({ steps, startDate, manageOpen, run }: { steps: GoalStep[]; startDate?: string | null; manageOpen: boolean; run: (action: () => Promise<unknown>) => Promise<void> }) {
+  const parsed = steps.map((step, index) => ({ step, index, ...parseMilestone(step.title, startDate) }));
   const grouped = parsed.length > 0 && parsed.every(item => item.date && item.topic);
-  const row = (item: typeof parsed[number]) => <div className={`goal-milestone ${item.step.done ? 'checked' : ''}`} key={item.step.id}><label className="goal-milestone-main"><input type="checkbox" checked={item.step.done} onChange={() => void run(() => updateOwned('goal_steps', item.step.id, { done: !item.step.done }))}/>{item.date && <time className="goal-date-badge" dateTime={item.date}>{new Date(`${item.date}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}<small>{item.date.slice(0,4)}</small></time>}{!item.date && <span className="goal-milestone-index">{String(item.index + 1).padStart(2, '0')}</span>}<span className="goal-milestone-name">{item.detail}</span></label>{manageOpen && <button type="button" className="plain goal-milestone-remove" aria-label={`Delete milestone ${item.step.title}`} onClick={() => void run(() => removeOwned('goal_steps', item.step.id))}>×</button>}</div>;
+  const row = (item: typeof parsed[number], related: typeof parsed = []) => {
+    const isPractice = /practi[cs]e these concepts/i.test(item.detail);
+    const earlier = related.filter(x => x.date && item.date && x.date < item.date && !/practi[cs]e these concepts/i.test(x.detail));
+    return <div className={`goal-milestone-card ${item.step.done ? 'checked' : ''}`} key={item.step.id}>
+      <div className="goal-milestone-card-top"><label className="goal-milestone-main"><input type="checkbox" checked={item.step.done} onChange={() => void run(() => updateOwned('goal_steps', item.step.id, { done: !item.step.done }))}/><span className="goal-milestone-content">{item.date && <time className="goal-date-badge" dateTime={item.date}>◷ {displayMilestoneDate(item.date)}</time>}{!item.date && <span className="goal-milestone-index">STEP {String(item.index + 1).padStart(2, '0')}</span>}<span className="goal-milestone-name">{isPractice ? `Practise ${item.topic}` : item.detail}</span></span></label>{manageOpen && <button type="button" className="plain goal-milestone-remove" aria-label={`Delete milestone ${item.step.title}`} onClick={() => void run(() => removeOwned('goal_steps', item.step.id))}>×</button>}</div>
+      {isPractice && <details className="goal-practice"><summary>What to do <span aria-hidden="true">⌄</span></summary><ol>{earlier.length > 0 && <li>Review {earlier.map(x => x.detail).join('; ')}.</li>}<li>Explain the key ideas in your own words and sketch how they connect.</li><li>Try a small hands-on example and note what you learned or want to revisit.</li></ol></details>}
+    </div>;
+  };
   if (!steps.length) return <p className="goal-milestone-empty">Your path starts here. Add your first practical step below.</p>;
-  if (!grouped) return <div className="goal-milestone-list">{parsed.map(row)}</div>;
+  if (!grouped) return <div className="goal-study-items goal-standalone">{parsed.map(item => row(item))}</div>;
   const groups = new Map<string, typeof parsed>();
   parsed.forEach(item => { const name = item.topic!; groups.set(name, [...(groups.get(name) ?? []), item]); });
-  return <div className="goal-study-groups">{Array.from(groups, ([name, items], index) => <details className="goal-study-group" key={name} open={index === 0 ? true : undefined}><summary><span className="goal-group-number">{String(index + 1).padStart(2, '0')}</span><span className="goal-group-title">{name}<small>{items.filter(i => i.step.done).length} of {items.length} completed</small></span><span className="goal-group-arrow" aria-hidden="true">⌄</span></summary><div className="goal-study-items">{items.map(row)}</div></details>)}</div>;
+  return <div className="goal-study-groups">{Array.from(groups, ([name, items], index) => <details className="goal-study-group" key={name} open={index === 0 ? true : undefined}><summary><span className="goal-group-number">{String(index + 1).padStart(2, '0')}</span><span className="goal-group-title">{name}<small>{items.filter(i => i.step.done).length} of {items.length} completed</small></span><span className="goal-group-arrow" aria-hidden="true">⌄</span></summary><div className="goal-study-items">{items.map(item => row(item, items))}</div></details>)}</div>;
 }
