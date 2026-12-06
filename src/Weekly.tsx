@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { listOwned } from './lib/api';
 import { notify } from './lib/notify';
 import { isoToday } from './lib/planning';
-import { summarizeActions, type PlanningActionRecord } from './lib/planningRecords';
 import type { Expense, Goal, GoalStep, Reflection } from './lib/types';
 import { loadRoutineTemplates, loadScheduleHistory } from './Schedule';
 import type { Block, DayRecord, Mode } from './Schedule';
@@ -10,7 +9,7 @@ import { Title } from './ui';
 import { goalPct, money, monday, parse, shift, shortDate } from './util';
 
 type Log = { book_id: string | null; entry_date: string; pages: number };
-type Data = { schedule: DayRecord[]; reflections: Reflection[]; expenses: Expense[]; reading: Log[]; goals: Goal[]; steps: GoalStep[]; templates: Record<Mode, Block[]>; actions: PlanningActionRecord[] | null };
+type Data = { schedule: DayRecord[]; reflections: Reflection[]; expenses: Expense[]; reading: Log[]; goals: Goal[]; steps: GoalStep[]; templates: Record<Mode, Block[]> };
 
 function duration(block: Block, next?: Block): number {
   const minutes = (clock: string) => { const [h, m] = clock.split(':').map(Number); return h * 60 + m; };
@@ -28,13 +27,10 @@ export function Weekly() {
       loadScheduleHistory(), listOwned<Reflection>('daily_reflections').catch(() => []),
       listOwned<Expense>('expenses').catch(() => []), listOwned<Log>('reading_log').catch(() => []),
       listOwned<Goal>('goals').catch(() => []), listOwned<GoalStep>('goal_steps').catch(() => []), loadRoutineTemplates(),
-      listOwned<PlanningActionRecord>('planning_actions').catch(() => null),
-    ]).then(([schedule, reflections, expenses, reading, goals, steps, templates, actions]) => setData({ schedule, reflections, expenses, reading, goals, steps, templates, actions }));
+    ]).then(([schedule, reflections, expenses, reading, goals, steps, templates]) => setData({ schedule, reflections, expenses, reading, goals, steps, templates }));
   }, []);
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => shift(start, i)), [start]);
   const label = `${shortDate(days[0])} – ${shortDate(days[6])}`;
-  const monthName = parse(start).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-  const monthlyActions = data?.actions ? summarizeActions(data.actions.filter(a => a.scheduled_date?.startsWith(start.slice(0, 7)))) : null;
   const summary = useMemo(() => {
     if (!data) return null;
     const rows = days.map(day => {
@@ -68,7 +64,6 @@ export function Weekly() {
       fullstackMinutes, academicMinutes, plannedAcademic, plannedStack, spent, pages,
       goals: rows.reduce((sum, r) => sum + r.goals, 0), goalsDone: rows.reduce((sum, r) => sum + r.goalsDone, 0),
       diary: rows.filter(r => r.diary).length,
-      actions: data.actions ? summarizeActions(data.actions.filter(a => a.scheduled_date && days.includes(a.scheduled_date))) : null,
       goalsDue: data.goals.filter(g => days.includes(g.deadline)),
     };
   }, [data, days]);
@@ -93,11 +88,9 @@ export function Weekly() {
       <div className="two"><article className="panel"><h2>Planned vs completed</h2><p className="schedule-help">Hours are counted when you check a study block. These are estimates based on the timetable, not stopwatch measurements.</p>
         {[['Academic self-study', summary.academicMinutes, summary.plannedAcademic], ['Full-stack development', summary.fullstackMinutes, summary.plannedStack]].map(([name, done, total]) => <div className="weekly-focus" key={String(name)}><div className="meta"><b>{name}</b><span>{hours(Number(done))} / {hours(Number(total))}</span></div><div className="meter"><i style={{ width: `${Number(total) ? Math.min(100, Number(done) / Number(total) * 100) : 0}%` }}/></div></div>)}
         <div className="weekly-insight"><b>Daily goals</b><span>{summary.goalsDone} / {summary.goals} done</span></div><div className="weekly-insight"><b>Reflections</b><span>{summary.diary} / 7 days</span></div>
-        <div className="weekly-insight"><b>Planned actions</b><span>{summary.actions ? `${summary.actions.completed} / ${summary.actions.total} done` : 'Unavailable'}</span></div>{summary.actions && <p className="schedule-help">{summary.actions.unfinished} unfinished · {hours(summary.actions.estimatedMinutes)} estimated{summary.actions.hasActualMinutes ? ` · ${hours(summary.actions.actualMinutes)} recorded` : ''}. Action time is shown separately from timetable estimates.</p>}
       </article><article className="panel"><h2>Week at a glance</h2><div className="review-week-bars">{summary.rows.map(r => <div className="review-week-day" key={r.day} title={`${r.day}: ${r.completion}%`}><div className="review-week-track"><span style={{ height: `${r.completion}%` }}/></div><small>{parse(r.day).toLocaleDateString(undefined, { weekday: 'short' })}</small><b>{r.record ? `${r.completion}%` : '–'}</b></div>)}</div><p className="schedule-help">{summary.college} college day{summary.college === 1 ? '' : 's'} · {summary.home} home day{summary.home === 1 ? '' : 's'} this week.</p></article></div>
       <article className="panel" style={{ marginTop: 22 }}><h2>Day by day</h2><div className="weekly-day-table"><div className="weekly-day-head"><span>Day</span><span>Type</span><span>Complete</span><span>Study</span><span>Full stack</span><span>Goals</span></div>{summary.rows.map(r => <div className={`weekly-day-row ${r.day === today ? 'current' : ''}`} key={r.day}><b>{shortDate(r.day)}</b><span>{r.record ? r.record.mode === 'college' ? 'College' : 'Home' : '–'}</span><span>{r.record ? `${r.completion}%` : '–'}</span><span>{r.record ? hours(r.academics) : '–'}</span><span>{r.record ? hours(r.fullstack) : '–'}</span><span>{r.goals ? `${r.goalsDone}/${r.goals}` : '–'}</span></div>)}</div></article>
       <div className="two" style={{ marginTop: 22 }}><article className="panel"><h2>Weekly insights</h2><ul className="hl">{highlights.map(h => <li key={h}>{h}</li>)}</ul></article><article className="panel"><h2>Other progress</h2><div className="weekly-insight"><b>Pages read</b><span>{summary.pages}</span></div><div className="weekly-insight"><b>Money spent</b><span>{money(summary.spent)}</span></div>{summary.goalsDue.length > 0 && <><p className="kicker" style={{ marginTop: 20 }}>Goals due this week</p>{summary.goalsDue.map(g => <div className="dv-task" key={g.id}><span>🎯</span><b>{g.title}</b><em className="prio p-low">{goalPct(g, data?.steps ?? [])}%</em></div>)}</>}</article></div>
-      <article className="panel" style={{ marginTop: 22 }}><h2>{monthName} actions</h2>{monthlyActions ? <><div className="weekly-insight"><b>Completed</b><span>{monthlyActions.completed} / {monthlyActions.total}</span></div><div className="weekly-insight"><b>Unfinished</b><span>{monthlyActions.unfinished}</span></div><div className="weekly-insight"><b>Estimated time</b><span>{hours(monthlyActions.estimatedMinutes)}</span></div><div className="weekly-insight"><b>Recorded time</b><span>{monthlyActions.hasActualMinutes ? hours(monthlyActions.actualMinutes) : 'Not recorded'}</span></div></> : <p>Planning actions could not be loaded.</p>}</article>
     </>}
   </section>;
 }
