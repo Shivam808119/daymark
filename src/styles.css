@@ -856,3 +856,16 @@ u.flag { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; bord
 .admin-nested dt { margin-bottom:2px; }
 @media (prefers-color-scheme:dark) { .admin-item-content strong { color:inherit; } }
 .goal-header-actions{display:flex;align-items:center;gap:10px}.goal-edit-toggle{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:13px;background:var(--surface-2);color:var(--brand);font-size:21px;cursor:pointer}.goal-edit-toggle:hover,.goal-edit-toggle[aria-expanded=true]{background:var(--brand);color:#fff}.goal-milestone-add input{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);padding:13px 15px;font:inherit}.routine-scope{display:grid;gap:8px;padding:16px;margin:16px 0 20px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}.routine-scope span{font-size:11px;letter-spacing:.1em;font-weight:800;color:var(--brand)}.routine-scope select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.planning-board { margin: 24px 0; }
+.planning-board h1 { margin: 0 0 8px; }
+.planning-board h2 { margin-top: 28px; font-size: 1.35rem; }
+.planning-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 14px; align-items: end; margin: 20px 0; }
+.planning-form label { display: grid; gap: 6px; font-weight: 600; }
+.planning-form input:not([type=checkbox]), .planning-form select, .planning-form textarea, .planning-row select { width: 100%; padding: 12px; border: 1px solid var(--line, #deded6); border-radius: 10px; background: var(--surface, #fff); color: inherit; }
+.planning-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px; border: 1px solid var(--line, #deded6); border-radius: 14px; margin: 10px 0; }
+.planning-row p { margin: 5px 0 0; opacity: .75; }
+.planning-row > div:last-child { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.planning-day-note, .planning-capacity { padding: 18px; border: 1px solid #cde4d5; border-radius: 14px; background: #eef7f0; color: #204637; margin: 20px 0; }
+.planning-day-note p { margin: 5px 0 0; }
+.planning-capacity summary { cursor: pointer; font-weight: 700; }
+@media (max-width: 600px) { .planning-row { align-items: flex-start; flex-direction: column; } }
