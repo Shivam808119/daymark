@@ -67,7 +67,7 @@ export const INTENTIONS = [
   'Start where you are, with what you have.',
 ];
 
-export type Page = 'today' | 'schedule' | 'goals' | 'review' | 'week' | 'books' | 'expenses' | 'settings' | 'admin';
+export type Page = 'today' | 'schedule' | 'goals' | 'review' | 'week' | 'books' | 'expenses' | 'settings' | 'admin' | 'notices' | 'planning' | 'calendar';
 
 export const daysBetween = (a: string, b: string) => Math.round((parse(b).getTime() - parse(a).getTime()) / 86400000);
 /** Monday of the week containing the given date. */

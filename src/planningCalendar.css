@@ -1,0 +1,19 @@
+.planning-calendar .plan-cal-intro { margin: 16px 0 28px; }
+.plan-cal-intro h1 { margin: 8px 0; }
+.plan-cal-intro p:last-child { opacity: .75; }
+.plan-cal-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+.plan-cal-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+.plan-cal-nav h2 { margin: 0; text-align: center; }
+.plan-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
+.plan-cal-grid.one-day { grid-template-columns: 1fr; }.plan-cal-views { display: flex; gap: 8px; margin-bottom: 16px; text-transform: capitalize; }
+.plan-cal-grid > small { text-align: center; font-size: .72rem; opacity: .7; padding: 5px 0; }
+.plan-cal-cell { min-height: 67px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 10px; border: 1px solid #e2e2d8; border-radius: 11px; background: transparent; color: inherit; cursor: pointer; }
+.plan-cal-cell:hover, .plan-cal-cell.is-today { border-color: #358060; }
+.plan-cal-cell.is-selected { background: #246f50; border-color: #246f50; color: #fff; }
+.plan-cal-dots, .plan-cal-legend { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.plan-cal-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #32865d; }
+.plan-cal-dot.exam { background: #db6248; }.plan-cal-dot.prep { background: #e9a643; }.plan-cal-dot.notice { background: #6586c4; }.plan-cal-dot.deadline { background: #ae71b4; }.plan-cal-dot.rest { background: #a6ada9; }.plan-cal-dot.timetable { background: #128b93; }
+.plan-cal-legend { gap: 12px; margin-top: 18px; font-size: .75rem; opacity: .8; }.plan-cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.plan-cal-details h2 { margin-top: 6px; }.plan-cal-details > button { margin-top: 18px; }
+.plan-cal-item { display: flex; align-items: flex-start; gap: 10px; padding: 13px 0; border-bottom: 1px solid #e2e2d8; }.plan-cal-item .plan-cal-dot { margin-top: 7px; }.plan-cal-item small { display: block; margin-top: 4px; opacity: .7; }
+@media (max-width: 850px) { .plan-cal-layout { grid-template-columns: 1fr; } } @media (max-width: 500px) { .plan-cal-cell { min-height: 52px; padding: 7px; } }
