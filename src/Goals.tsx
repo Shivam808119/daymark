@@ -27,6 +27,7 @@ export function Goals() {
   const [newStep, setNewStep] = useState('');
   const [notesOpen, setNotesOpen] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
   const [msg, setMsg] = useState('');
   const load = useCallback(async () => {
     try {
@@ -121,17 +122,14 @@ export function Goals() {
         {!filtered.length && <div className="goal-rail-empty"><span>✧</span><h3>Room for something new</h3><p>{yearGoals.length ? 'Try another filter, or search for a different goal.' : `Your ${year} roadmap is ready for your first goal.`}</p><button className="chip on" onClick={() => { setStatus('all'); setCat('all'); setQuery(''); setAdding(true); }}>+ Add a goal</button></div>}
       </div>
       {focused && <article className="goal-focus" key={focused.id}>
-        <div className="goal-focus-header"><span className="goal-overline">FOCUS MODE · {emoji(focused.category)} {(focused.category ?? 'personal').toUpperCase()}</span><div className="goal-header-actions"><span className={`goal-focus-status ${completed(focused) ? 'is-done' : ''}`}>{completed(focused) ? '✓ Achieved' : focused.status === 'paused' ? 'Paused' : focused.status === 'archived' ? 'Archived' : remainingDays !== null && remainingDays < 0 ? 'Needs attention' : 'In progress'}</span><button type="button" className="goal-edit-toggle" aria-label={manageOpen ? 'Close goal management' : 'Manage goal'} aria-expanded={manageOpen} onClick={() => setManageOpen(v => !v)}>✎</button></div></div>
-        <h2>{focused.title}</h2>
+        <div className="goal-focus-header"><span className="goal-overline">FOCUS MODE · {emoji(focused.category)} {(focused.category ?? 'personal').toUpperCase()}</span><div className="goal-header-actions"><span className={`goal-focus-status ${completed(focused) ? 'is-done' : ''}`}>{completed(focused) ? '✓ Achieved' : focused.status === 'paused' ? 'Paused' : focused.status === 'archived' ? 'Archived' : remainingDays !== null && remainingDays < 0 ? 'Needs attention' : 'In progress'}</span><button type="button" className="goal-edit-toggle" aria-label={manageOpen ? 'Close goal management' : 'Manage goal'} aria-expanded={manageOpen} onClick={() => { setEditTitle(focused.title); setManageOpen(v => !v); }}>✎</button></div></div>
+        <h2>{focused.title}</h2>{manageOpen && <form className="goal-rename" onSubmit={e => { e.preventDefault(); if (editTitle.trim() && editTitle.trim() !== focused.title) void run(() => updateOwned('goals', focused.id, { title: editTitle.trim() })); }}><label htmlFor="goal-title-edit">Goal name</label><div><input id="goal-title-edit" value={editTitle} onChange={e => setEditTitle(e.target.value)} maxLength={200}/><button className="chip" disabled={!editTitle.trim() || editTitle.trim() === focused.title}>Save name</button></div></form>}
         <div className="goal-focus-progress"><div className="goal-focus-number"><strong>{focusProgress}%</strong><span>complete</span></div><div className="goal-focus-progress-body"><div className="goal-progress-track"><i style={{ width: `${focusProgress}%` }}/></div><p>{focusSteps.length ? `${focusSteps.filter(s => s.done).length} / ${focusSteps.length} steps completed` : 'Add milestones to see automatic progress'}</p><small>{dateLabel(focused.start_date)} – {dateLabel(focused.deadline)}</small></div></div>
         {!completed(focused) && nextStep && <div className="goal-next"><span>✦ YOUR NEXT MOVE</span><p>{nextStep.title}</p><button className="btn" onClick={() => void run(() => updateOwned('goal_steps', nextStep.id, { done: true }))}>Mark done ✓</button></div>}
         {focused.notes && <div className="goal-focus-notes"><button className="plain" onClick={() => setNotesOpen(v => !v)}>{notesOpen ? '▴ Hide your vision' : '▾ Read your vision & notes'}</button>{notesOpen && <p>{focused.notes}</p>}</div>}
         <div className="goal-milestone-heading"><div><h3>Your milestones</h3><p>Turn each small action into a win.</p></div><b>{focusSteps.filter(s => s.done).length} / {focusSteps.length}</b></div>
         {manageOpen && <GoalTopics goalId={focused.id}/>}
-        <div className="goal-milestone-list">
-          {focusSteps.map((s, index) => <label className={`goal-milestone ${s.done ? 'checked' : ''}`} key={s.id}><input type="checkbox" checked={s.done} onChange={() => void run(() => updateOwned('goal_steps', s.id, { done: !s.done }))}/><span className="goal-milestone-index">{String(index + 1).padStart(2, '0')}</span><span className="goal-milestone-name">{s.title}</span>{manageOpen && <button type="button" className="plain goal-milestone-remove" aria-label={`Delete milestone ${s.title}`} onClick={e => { e.preventDefault(); void run(() => removeOwned('goal_steps', s.id)); }}>×</button>}</label>)}
-          {!focusSteps.length && <p className="goal-milestone-empty">Your path starts here. Add your first practical step below.</p>}
-        </div>
+        <MilestoneList steps={focusSteps} manageOpen={manageOpen} run={run}/>
         {manageOpen && <><form className="goal-milestone-add" onSubmit={e => { e.preventDefault(); if (!newStep.trim()) return; const title = newStep.trim(); setNewStep(''); void run(() => saveOwned('goal_steps', { goal_id: focused.id, title, done: false })); }}><input value={newStep} onChange={e => setNewStep(e.target.value)} placeholder="What's the next small step?"/><button className="btn" disabled={!newStep.trim()}>+ Add step</button></form>
         {!focusSteps.length && splitItems(focused.notes ?? '').length >= 2 && <button className="chip" onClick={() => void run(() => upsertMany('goal_steps', splitItems(focused.notes ?? '').map(title => ({ goal_id: focused.id, title, done: false }))))}>Turn notes into a checklist</button>}
         {!focusSteps.length && <div className="goal-manual"><span>Or set progress manually</span><button className="chip" onClick={() => void run(() => updateOwned('goals', focused.id, { completion_percentage: Math.max(0, focusProgress - 10) }))}>−10%</button><button className="chip" onClick={() => void run(() => updateOwned('goals', focused.id, { completion_percentage: Math.min(100, focusProgress + 10) }))}>+10%</button></div>}
@@ -139,4 +137,18 @@ export function Goals() {
       </article>}
     </div>
   </section>;
+}
+
+function MilestoneList({ steps, manageOpen, run }: { steps: GoalStep[]; manageOpen: boolean; run: (action: () => Promise<unknown>) => Promise<void> }) {
+  const parsed = steps.map((step, index) => {
+    const match = /^(\d{4}-\d{2}-\d{2})\s*[—–-]\s*([^:]+):\s*(.*)$/.exec(step.title);
+    return { step, index, date: match?.[1], topic: match?.[2], detail: match?.[3] || step.title };
+  });
+  const grouped = parsed.length > 0 && parsed.every(item => item.date && item.topic);
+  const row = (item: typeof parsed[number]) => <div className={`goal-milestone ${item.step.done ? 'checked' : ''}`} key={item.step.id}><label className="goal-milestone-main"><input type="checkbox" checked={item.step.done} onChange={() => void run(() => updateOwned('goal_steps', item.step.id, { done: !item.step.done }))}/>{item.date && <time className="goal-date-badge" dateTime={item.date}>{new Date(`${item.date}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}<small>{item.date.slice(0,4)}</small></time>}{!item.date && <span className="goal-milestone-index">{String(item.index + 1).padStart(2, '0')}</span>}<span className="goal-milestone-name">{item.detail}</span></label>{manageOpen && <button type="button" className="plain goal-milestone-remove" aria-label={`Delete milestone ${item.step.title}`} onClick={() => void run(() => removeOwned('goal_steps', item.step.id))}>×</button>}</div>;
+  if (!steps.length) return <p className="goal-milestone-empty">Your path starts here. Add your first practical step below.</p>;
+  if (!grouped) return <div className="goal-milestone-list">{parsed.map(row)}</div>;
+  const groups = new Map<string, typeof parsed>();
+  parsed.forEach(item => { const name = item.topic!; groups.set(name, [...(groups.get(name) ?? []), item]); });
+  return <div className="goal-study-groups">{Array.from(groups, ([name, items], index) => <details className="goal-study-group" key={name} open={index === 0 ? true : undefined}><summary><span className="goal-group-number">{String(index + 1).padStart(2, '0')}</span><span className="goal-group-title">{name}<small>{items.filter(i => i.step.done).length} of {items.length} completed</small></span><span className="goal-group-arrow" aria-hidden="true">⌄</span></summary><div className="goal-study-items">{items.map(row)}</div></details>)}</div>;
 }
