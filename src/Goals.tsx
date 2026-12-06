@@ -127,7 +127,7 @@ export function Goals() {
         {!completed(focused) && nextStep && <div className="goal-next"><span>✦ YOUR NEXT MOVE</span><p>{nextStep.title}</p><button className="btn" onClick={() => void run(() => updateOwned('goal_steps', nextStep.id, { done: true }))}>Mark done ✓</button></div>}
         {focused.notes && <div className="goal-focus-notes"><button className="plain" onClick={() => setNotesOpen(v => !v)}>{notesOpen ? '▴ Hide your vision' : '▾ Read your vision & notes'}</button>{notesOpen && <p>{focused.notes}</p>}</div>}
         <div className="goal-milestone-heading"><div><h3>Your milestones</h3><p>Turn each small action into a win.</p></div><b>{focusSteps.filter(s => s.done).length} / {focusSteps.length}</b></div>
-        <GoalTopics goalId={focused.id}/>
+        {manageOpen && <GoalTopics goalId={focused.id}/>}
         <div className="goal-milestone-list">
           {focusSteps.map((s, index) => <label className={`goal-milestone ${s.done ? 'checked' : ''}`} key={s.id}><input type="checkbox" checked={s.done} onChange={() => void run(() => updateOwned('goal_steps', s.id, { done: !s.done }))}/><span className="goal-milestone-index">{String(index + 1).padStart(2, '0')}</span><span className="goal-milestone-name">{s.title}</span>{manageOpen && <button type="button" className="plain goal-milestone-remove" aria-label={`Delete milestone ${s.title}`} onClick={e => { e.preventDefault(); void run(() => removeOwned('goal_steps', s.id)); }}>×</button>}</label>)}
           {!focusSteps.length && <p className="goal-milestone-empty">Your path starts here. Add your first practical step below.</p>}

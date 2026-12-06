@@ -869,3 +869,42 @@ u.flag { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; bord
 .planning-day-note p { margin: 5px 0 0; }
 .planning-capacity summary { cursor: pointer; font-weight: 700; }
 @media (max-width: 600px) { .planning-row { align-items: flex-start; flex-direction: column; } }
+
+/* Notice board */
+.notice-board { padding: clamp(24px, 4vw, 48px); }
+.notice-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 30px; }
+.notice-header h1 { font-family: var(--serif, Georgia, serif); font-size: clamp(2.1rem, 4vw, 3.2rem); letter-spacing: -.035em; line-height: 1.05; }
+.notice-header h1 span { color: var(--brand); }
+.notice-header > div > p:last-child { color: var(--muted); margin: 10px 0 0; }
+.notice-header .goal-edit-toggle { flex: none; }
+.notice-list { display: grid; gap: 12px; }
+.notice-card { display: flex; align-items: center; gap: 20px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface-2); transition: border-color .2s, transform .2s; }
+.notice-card:hover { border-color: var(--brand); transform: translateY(-1px); }
+.notice-date { flex: 0 0 70px; min-height: 78px; display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 13px; background: var(--surface); color: var(--brand); border: 1px solid var(--line); }
+.notice-date span, .notice-date small { font-size: 10px; line-height: 1.25; text-transform: uppercase; letter-spacing: .1em; font-weight: 800; }
+.notice-date strong { font-family: var(--serif, Georgia, serif); font-size: 28px; line-height: 1.05; }
+.notice-content { flex: 1; min-width: 0; }
+.notice-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 7px; }
+.notice-category, .notice-status { color: var(--brand); font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.notice-status { color: var(--muted); }
+.notice-content h2 { margin: 0; font-family: inherit; font-size: 1.04rem; line-height: 1.4; }
+.notice-details { display: flex; flex-wrap: wrap; gap: 5px 16px; margin-top: 7px; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+.notice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.notice-card.is-completed .notice-content { opacity: .65; }
+.notice-form { margin: 0 0 26px; padding: clamp(20px, 3vw, 28px); border-radius: 20px; border: 1px solid var(--line); background: var(--surface-2); }
+.notice-form-intro { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+.notice-form-icon { width: 44px; height: 44px; display: grid; place-items: center; flex: none; border-radius: 13px; color: var(--brand); background: var(--surface); font-size: 20px; }
+.notice-form-intro h2 { font-family: inherit; font-size: 1.1rem; margin: 0; }
+.notice-form-intro p, .notice-form-footer p { color: var(--muted); font-size: .88rem; margin: 5px 0 0; }
+.notice-form-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.notice-form-fields label { display: grid; align-content: start; gap: 8px; color: var(--ink); font-size: .82rem; font-weight: 700; }
+.notice-form-fields label span { color: var(--muted); font-weight: 400; }
+.notice-form-fields input, .notice-form-fields select, .notice-form-fields textarea { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 11px; padding: 12px 13px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 400; }
+.notice-form-fields :is(input,select,textarea):focus { outline: 2px solid var(--brand); outline-offset: 2px; }
+.notice-form-fields .notice-title, .notice-form-fields .notice-notes { grid-column: span 2; }
+.notice-form-footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 20px; }
+.notice-empty { text-align: center; padding: 45px 20px; border: 1px dashed var(--line); border-radius: 18px; color: var(--muted); }
+.notice-empty span { font-size: 24px; color: var(--brand); }
+.notice-empty h2 { color: var(--ink); margin: 12px 0 5px; font-size: 1.1rem; }
+.notice-empty p { margin: 0; }
+@media (max-width: 650px) { .notice-card { align-items: flex-start; flex-wrap: wrap; gap: 14px; padding: 15px; } .notice-date { flex-basis: 58px; min-height: 68px; } .notice-date strong { font-size: 24px; } .notice-actions { width: 100%; padding-left: 72px; } .notice-form-fields { grid-template-columns: 1fr 1fr; } .notice-form-fields .notice-title, .notice-form-fields .notice-notes { grid-column: 1 / -1; } .notice-form-footer { align-items: flex-start; flex-direction: column; } }
