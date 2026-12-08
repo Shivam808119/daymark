@@ -53,7 +53,7 @@ export function setScheduleUser(id: string) {
     } catch { /* Cloud data is still authoritative when available. */ }
   }
 }
-const defaultRecord = (date: string): DayRecord => ({ entry_date: date, mode: 'home', completed: [], targets: scheduleUserId === PERSONAL_ACCOUNT_ID && date >= '2026-12-05' && date >= isoToday() ? [{ title: 'Record yourself · English practice', done: false }, { title: 'Workout or movement', done: false }] : [], board_note: '', board_path: null });
+const defaultRecord = (date: string): DayRecord => ({ entry_date: date, mode: 'home', completed: [], targets: scheduleUserId === PERSONAL_ACCOUNT_ID && date >= '2026-12-09' && date >= isoToday() ? [{ title: 'Record yourself · English practice', done: false }, { title: 'Workout or movement', done: false }, { title: '1 page rule · Record, write and explain what I studied', done: false }] : [], board_note: '', board_path: null });
 const key = (date: string) => `daymark-schedule-${scheduleUserId}-${date}`;
 type Templates = Record<Mode, Block[]>;
 const emptyTemplates = (): Templates => ({ home: [], college: [] });
@@ -69,11 +69,17 @@ const writeTemplates = (templates: Templates) => {
 export async function loadRoutineTemplates(): Promise<Templates> {
   const local = readTemplates();
   try {
-    const cloud = await listOwned<{ mode: Mode; blocks: Block[] }>('schedule_templates').catch(() => []);
+    const cloud = await listOwned<{ mode: Mode; blocks: Block[] }>('schedule_templates');
     const hasLocal = store.get(templateKey('home')) !== null || store.get(templateKey('college')) !== null;
     if (cloud.length) {
       for (const row of cloud) if (row.mode === 'home' || row.mode === 'college') local[row.mode] = validBlocks(row.blocks ?? []);
       writeTemplates(local);
+    } else if (hasLocal) {
+      // A successful empty cloud read means routines were cleared on this account.
+      // Discard older device caches so they cannot restore deleted routines.
+      const empty = emptyTemplates();
+      writeTemplates(empty);
+      return empty;
     } else if (!hasLocal) {
       const history = await listOwned<DayRecord>('schedule_days').catch(() => []);
       // Accounts with existing records retain the original routines on upgrade.
@@ -307,7 +313,7 @@ export function Schedule({ date, isPersonalAccount }: { date: string; isPersonal
     </div>
     <div className="daily-workspace"><article className="panel focus-plan">
       <div className="focus-plan-head"><div><p className="kicker">02 · CHOOSE YOUR FOCUS</p><h2>Three things that matter.</h2><p>Choose up to three meaningful priorities. Progress counts, even if your day changes.</p></div><span>{record.targets.filter(t => t.done).length} / {record.targets.length} done</span></div>
-      {isPersonalAccount && <div className="daily-suggestions"><strong>DAILY PRACTICE</strong><p>Pick what fits today. Your checked and unchecked priorities appear in Review.</p>{['Record yourself · English practice', 'Workout or movement'].map(title => <button type="button" className="chip" key={title} disabled={record.targets.length >= 3 || record.targets.some(t => t.title.toLowerCase() === title.toLowerCase())} onClick={() => void persist({ ...record, targets: [...record.targets, { title, done: false }] })}>+ {title}</button>)}</div>}
+      {isPersonalAccount && <div className="daily-suggestions"><strong>DAILY PRACTICE</strong><p>Pick what fits today. Your checked and unchecked priorities appear in Review.</p>{['Record yourself · English practice', 'Workout or movement', '1 page rule · Record, write and explain what I studied'].map(title => <button type="button" className="chip" key={title} disabled={record.targets.length >= 3 || record.targets.some(t => t.title.toLowerCase() === title.toLowerCase())} onClick={() => void persist({ ...record, targets: [...record.targets, { title, done: false }] })}>+ {title}</button>)}</div>}
       <form className="priority-simple" onSubmit={e => { e.preventDefault(); if (!newGoal.trim() || record.targets.length >= 3) return; void persist({ ...record, targets: [...record.targets, { title: newGoal.trim(), done: false }] }); setNewGoal(''); }}><input aria-label="New daily priority" placeholder="What would make today meaningful?" value={newGoal} onChange={e => setNewGoal(e.target.value)} required disabled={record.targets.length >= 3}/><button className="btn" disabled={record.targets.length >= 3}>+ Add priority</button></form>
       <div className="priority-list">{record.targets.map((t, i) => <div className={`priority-item ${t.done ? 'is-finished' : ''}`} key={i}><input aria-label={`Complete ${t.title}`} type="checkbox" checked={t.done} onChange={() => void persist({ ...record, targets: record.targets.map((x, ix) => ix === i ? { ...x, done: !x.done } : x) })}/><div><b>{t.title}</b></div><button className="plain" aria-label={`Remove ${t.title}`} onClick={() => void persist({ ...record, targets: record.targets.filter((_, ix) => ix !== i) })}>×</button></div>)}</div>{!record.targets.length && <p className="priority-empty">✦ Start small. One priority is enough.</p>}
     </article>
