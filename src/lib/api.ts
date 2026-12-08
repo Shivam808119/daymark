@@ -127,7 +127,7 @@ export async function clearMyData() {
       if (error) throw new Error(`${bucket}: ${error.message}`);
     }
   }
-  const tables = ['goal_steps', 'book_notes', 'reading_log', 'expenses', 'recurring_expenses', 'books', 'book_subjects', 'goals', 'tasks', 'daily_reflections', 'daily_habits', 'routine_tasks', 'daily_wellness_checks', 'workout_templates', 'meal_templates', 'schedule_days', 'schedule_templates', 'reading_links'];
+  const tables = ['planning_actions', 'planning_notices', 'goal_steps', 'book_notes', 'reading_log', 'expenses', 'recurring_expenses', 'books', 'book_subjects', 'goals', 'tasks', 'daily_reflections', 'daily_habits', 'routine_tasks', 'daily_wellness_checks', 'workout_templates', 'meal_templates', 'schedule_days', 'schedule_templates', 'reading_links'];
   for (const table of tables) {
     const { error } = await client().from(table).delete().eq('user_id', uid);
     if (error) throw new Error(`${table}: ${error.message}`);
