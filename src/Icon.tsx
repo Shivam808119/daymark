@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 
-export type IconName = 'today' | 'schedule' | 'goals' | 'review' | 'week' | 'books' | 'expenses' | 'settings' | 'search' | 'more' | 'moon' | 'sun' | 'logout';
+export type IconName = 'nutrition' | 'today' | 'schedule' | 'goals' | 'review' | 'week' | 'books' | 'expenses' | 'settings' | 'search' | 'more' | 'moon' | 'sun' | 'logout';
 
 const P: Record<IconName, ReactNode> = {
+  nutrition: <><path d="M4 12h16a8 8 0 0 1-16 0Z"/><path d="M12 12V5M12 8c0-3 3-4 5-4 0 3-2 5-5 5M12 8C12 5 9 4 7 4c0 3 2 5 5 5"/></>,
   today: <><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></>,
   schedule: <><circle cx="12" cy="12" r="9" /><path d="M12 6v6l4 2" /></>,
   goals: <><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></>,

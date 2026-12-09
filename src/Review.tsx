@@ -6,6 +6,7 @@ import type { Goal, GoalStep, Reflection } from './lib/types';
 import { loadRoutineTemplates, loadScheduleHistory } from './Schedule';
 import type { Block, DayRecord, Mode } from './Schedule';
 import { Title } from './ui';
+import { NutritionDaily } from './Nutrition';
 import { daysBetween, download, fmt, goalPct, longDate, parse, shift, shiftMonth } from './util';
 
 type G = Goal & { category?: string | null };
@@ -82,6 +83,7 @@ export function Review({ initialDay, onEditDay }: { initialDay: string | null; o
       <div className="stats"><article className="stat"><b>{row ? `${progress(row, templates)}%` : '–'}</b><span>timetable completion</span></article><article className="stat"><b>{row?.targets.filter(t => t.done).length ?? 0}/{row?.targets.length ?? 0}</b><span>goals achieved</span></article><article className="stat"><b>{notes ? '✓' : '–'}</b><span>reflection recorded</span></article></div>
       <div className="two review-day-grid"><article className="panel"><h2>Timetable</h2>{row ? blocks.map(b => <div key={b.id} className={`dv-task ${row.completed.includes(b.id) ? 'done' : ''}`}><span>{row.completed.includes(b.id) ? '✓' : '○'}</span><b>{b.title}<small className="review-time">{b.time}</small></b></div>) : <p className="empty">No timetable recorded. You can select one in Today.</p>}</article>
         <article className="panel"><h2>Daily goals</h2>{row?.targets.map((t, i) => <div className={`dv-task ${t.done ? 'done' : ''}`} key={i}><span>{t.done ? '✓' : '○'}</span><b>{t.title}</b></div>)}{!row?.targets.length && <p className="empty">No goals saved.</p>}<h2 style={{ marginTop: 24 }}>Your reflection</h2>{([['Planned', reflectionText(notes?.daily_target, 'Top goals:\n', '\n\nOther plans:\n', !!row?.targets.length)], ['Completed', reflectionText(notes?.completed, 'Checked goals:\n', '\n\nOther accomplishments:\n', !!row?.targets.length)], ['Learned', notes?.learned], ['Next time', notes?.improve_tomorrow]] as const).filter(([, v]) => Boolean(v?.trim())).map(([label, value]) => <div className="dv-entry" key={label}><small>{label}</small><p>{value}</p></div>)}{!notes && <p className="empty">No reflection yet.</p>}{row?.board_path && <div className="dv-entry"><small>Vision board</small><BoardImage path={row.board_path}/></div>}{row?.board_note && <div className="dv-entry"><small>Vision board note</small><p>{row.board_note}</p></div>}</article></div>
+      <NutritionDaily date={selected}/>
     </section>;
   }
 

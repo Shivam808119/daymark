@@ -1,0 +1,9 @@
+# Nutrition deployment
+
+This feature requires the additive migration `supabase/migrations/20261209000000_nutrition.sql` and the Supabase Edge Function in `supabase/functions/nutrition-analysis`. Back up the database before applying migrations. Apply only the new migration through your normal migration workflow; do not recreate or replace the existing schema. Confirm the migration history before applying it.
+
+Set the Supabase Edge Function secret `GEMINI_API_KEY` using Supabase Dashboard > Edge Functions > Secrets or `supabase secrets set GEMINI_API_KEY=...` (enter the value privately, never commit it or paste it into chat). Deploy the `nutrition-analysis` function with JWT verification enabled. The function uses Supabase's standard `SUPABASE_URL` and `SUPABASE_ANON_KEY` runtime variables and the server-only Gemini key.
+
+The Google project behind the key determines billing. Use a Google project on the free tier and verify quota/billing settings in Google AI Studio / Google Cloud before using this feature. The code does not enable a paid plan and cannot guarantee that an already billed project will not incur charges. The function enforces 20 attempts per authenticated user per UTC day; this is an abuse guard, not a global billing cap. Monitor usage and set provider-side limits. Food descriptions and images are sent to Google for analysis; Daymark does not store the image, though Google's own retention and free-tier data policies apply.
+
+After the migration and function are deployed, publish the frontend and test with two separate test accounts: text and photo analysis, manual correction, saving, editing, deletion, daily/weekly views, history, refreshed sessions and cross-user access denial. Confirm local-midnight behavior with a test time zone. The automated tests are mocks and do not establish that Gemini, authentication, RLS, or the deployed backend work.

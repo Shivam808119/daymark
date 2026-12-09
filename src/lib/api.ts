@@ -127,9 +127,10 @@ export async function clearMyData() {
       if (error) throw new Error(`${bucket}: ${error.message}`);
     }
   }
-  const tables = ['planning_actions', 'planning_notices', 'goal_steps', 'book_notes', 'reading_log', 'expenses', 'recurring_expenses', 'books', 'book_subjects', 'goals', 'tasks', 'daily_reflections', 'daily_habits', 'routine_tasks', 'daily_wellness_checks', 'workout_templates', 'meal_templates', 'schedule_days', 'schedule_templates', 'reading_links'];
+  const tables = ['nutrition_meals', 'nutrition_goals', 'planning_actions', 'planning_notices', 'goal_steps', 'book_notes', 'reading_log', 'expenses', 'recurring_expenses', 'books', 'book_subjects', 'goals', 'tasks', 'daily_reflections', 'daily_habits', 'routine_tasks', 'daily_wellness_checks', 'workout_templates', 'meal_templates', 'schedule_days', 'schedule_templates', 'reading_links'];
   for (const table of tables) {
     const { error } = await client().from(table).delete().eq('user_id', uid);
+    if (error && (table === 'nutrition_meals' || table === 'nutrition_goals') && ['PGRST205','42P01'].includes(error.code)) continue;
     if (error) throw new Error(`${table}: ${error.message}`);
     const { count, error: checkError } = await client().from(table).select('*', { count: 'exact', head: true }).eq('user_id', uid);
     if (checkError || count !== 0) throw new Error(checkError?.message || `Could not verify ${table}.`);
