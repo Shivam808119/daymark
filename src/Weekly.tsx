@@ -6,6 +6,7 @@ import type { Expense, Goal, GoalStep, Reflection } from './lib/types';
 import { loadRoutineTemplates, loadScheduleHistory } from './Schedule';
 import type { Block, DayRecord, Mode } from './Schedule';
 import { Title } from './ui';
+import { NutritionWeekly } from './Nutrition';
 import { goalPct, money, monday, parse, shift, shortDate } from './util';
 
 type Log = { book_id: string | null; entry_date: string; pages: number };
@@ -92,5 +93,6 @@ export function Weekly() {
       <article className="panel" style={{ marginTop: 22 }}><h2>Day by day</h2><div className="weekly-day-table"><div className="weekly-day-head"><span>Day</span><span>Type</span><span>Complete</span><span>Study</span><span>Full stack</span><span>Goals</span></div>{summary.rows.map(r => <div className={`weekly-day-row ${r.day === today ? 'current' : ''}`} key={r.day}><b>{shortDate(r.day)}</b><span>{r.record ? r.record.mode === 'college' ? 'College' : 'Home' : '–'}</span><span>{r.record ? `${r.completion}%` : '–'}</span><span>{r.record ? hours(r.academics) : '–'}</span><span>{r.record ? hours(r.fullstack) : '–'}</span><span>{r.goals ? `${r.goalsDone}/${r.goals}` : '–'}</span></div>)}</div></article>
       <div className="two" style={{ marginTop: 22 }}><article className="panel"><h2>Weekly insights</h2><ul className="hl">{highlights.map(h => <li key={h}>{h}</li>)}</ul></article><article className="panel"><h2>Other progress</h2><div className="weekly-insight"><b>Pages read</b><span>{summary.pages}</span></div><div className="weekly-insight"><b>Money spent</b><span>{money(summary.spent)}</span></div>{summary.goalsDue.length > 0 && <><p className="kicker" style={{ marginTop: 20 }}>Goals due this week</p>{summary.goalsDue.map(g => <div className="dv-task" key={g.id}><span>🎯</span><b>{g.title}</b><em className="prio p-low">{goalPct(g, data?.steps ?? [])}%</em></div>)}</>}</article></div>
     </>}
+    <NutritionWeekly start={start}/>
   </section>;
 }

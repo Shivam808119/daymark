@@ -10,6 +10,7 @@ import { Books } from './Books';
 import { Expenses } from './Expenses';
 import { Goals } from './Goals';
 import { PlanningBoard } from './PlanningBoard';
+import { Nutrition, NutritionDaily } from './Nutrition';
 import { Icon } from './Icon';
 import type { IconName } from './Icon';
 import { InstallCard } from './Install';
@@ -90,10 +91,10 @@ function ResetPassword({ onDone }: { onDone: () => void }) {
   return <main className="auth"><section><span className="orb">D</span><h1>Choose a new password.</h1><p>Use at least eight characters.</p></section><form onSubmit={submit}><h2>Reset password</h2><label>New password<input type="password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} required autoComplete="new-password"/></label><label>Confirm password<input type="password" minLength={8} value={confirm} onChange={e => setConfirm(e.target.value)} required autoComplete="new-password"/></label><button className="btn">Save new password</button>{message && <small className="error">{message}</small>}</form></main>;
 }
 
-const SIDE: [Page, IconName, string][] = [['today', 'today', 'Today'], ['goals', 'goals', 'Goals'], ['notices', 'today', 'Notice board'], ['review', 'review', 'Review'], ['week', 'week', 'Weekly'], ['books', 'books', 'Books'], ['expenses', 'expenses', 'Expenses']];
+const SIDE: [Page, IconName, string][] = [['today', 'today', 'Today'], ['goals', 'goals', 'Goals'], ['nutrition', 'nutrition', 'Nutrition'], ['notices', 'today', 'Notice board'], ['review', 'review', 'Review'], ['week', 'week', 'Weekly'], ['books', 'books', 'Books'], ['expenses', 'expenses', 'Expenses']];
 const TABS: [Page, IconName, string][] = [['today', 'today', 'Today'], ['goals', 'goals', 'Goals'], ['books', 'books', 'Books'], ['expenses', 'expenses', 'Money']];
-const MORE: [Page, IconName, string][] = [['notices', 'today', 'Notice board'], ['review', 'review', 'Review'], ['week', 'week', 'Weekly'], ['settings', 'settings', 'Settings']];
-const TITLES: Record<Page, string> = { today: 'Today', schedule: 'Today', goals: 'Goals', planning: 'Plan', calendar: 'Calendar', notices: 'Notice board', review: 'Review', week: 'Weekly summary', books: 'Library', expenses: 'Expenses', settings: 'Settings', admin: 'Administration' };
+const MORE: [Page, IconName, string][] = [['nutrition', 'nutrition', 'Nutrition'], ['notices', 'today', 'Notice board'], ['review', 'review', 'Review'], ['week', 'week', 'Weekly'], ['settings', 'settings', 'Settings']];
+const TITLES: Record<Page, string> = { nutrition: 'Nutrition', today: 'Today', schedule: 'Today', goals: 'Goals', planning: 'Plan', calendar: 'Calendar', notices: 'Notice board', review: 'Review', week: 'Weekly summary', books: 'Library', expenses: 'Expenses', settings: 'Settings', admin: 'Administration' };
 
 function Layout({ userId, userName, theme, setTheme }: { userId: string; userName: string; theme: Theme; setTheme: (t: Theme) => void }) {
   setScheduleUser(userId);
@@ -117,6 +118,7 @@ function Layout({ userId, userName, theme, setTheme }: { userId: string; userNam
     <main key={`${page}-${nav.date ?? ''}`}>
       {page === 'today' || page === 'schedule' ? <Today startDate={nav.date ?? isoToday()} onGo={go} userName={userName} isPersonalAccount={userId === PERSONAL_ACCOUNT_ID}/>
         : page === 'goals' ? <Goals/>
+        : page === 'nutrition' ? <Nutrition/>
         : page === 'notices' ? <PlanningBoard mode="notices"/>
         : page === 'review' ? <Review initialDay={nav.date} onEditDay={d => go('today', d)}/>
         : page === 'week' ? <Weekly/>
@@ -163,6 +165,7 @@ function Today({ startDate, onGo, userName, isPersonalAccount }: { startDate: st
     <fieldset disabled={date < today || (isPersonalAccount && date < '2026-12-09')} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
     <Schedule date={date} isPersonalAccount={isPersonalAccount}/>
     <DailyReflection date={date} onSaved={() => undefined}/>
+    <NutritionDaily date={date}/>
     </fieldset>
     <ReadingShelf/>
     <button className="btn ghost" style={{ marginTop: 18 }} onClick={() => onGo('review')}>Explore your past days →</button>
