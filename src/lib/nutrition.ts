@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 import { isoToday } from './planning';
-export type Meal = { id: string; entry_date: string; eaten_at: string; description: string; meal_type: string; calories: number; protein: number };
+export type FoodItem = { name: string; calories: number; protein: number };
+export type Meal = { items?: FoodItem[] | null; id: string; entry_date: string; eaten_at: string; description: string; meal_type: string; calories: number; protein: number };
 export type NutritionGoal = { id: string; effective_date: string; calories: number; protein: number };
 export type NutritionData = { meals: Meal[]; goals: NutritionGoal[] };
 export async function loadNutrition(): Promise<NutritionData> {
