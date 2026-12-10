@@ -28,3 +28,9 @@
 .nutrition-upload input[type=file] { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
 .nutrition-upload:focus-within { outline:2px solid var(--brand); outline-offset:3px; }
 @media(max-width:700px){.nutrition-week-row{grid-template-columns:85px 1fr}.nutrition-week-row small{grid-column:2;text-align:left}.nutrition-review-meals>div{align-items:flex-start;flex-direction:column}.nutrition-review-meals strong{text-align:left}}
+.nutrition-chat{display:grid;gap:12px;padding:16px;border-radius:18px;background:var(--surface-2);border:1px solid var(--line)}
+.nutrition-chat-message{padding:15px;border-radius:16px;background:var(--surface);border:1px solid var(--line);overflow-wrap:anywhere}
+.nutrition-chat-message.you{margin-left:15%;background:var(--brand);color:white;border-color:var(--brand)}
+.nutrition-chat-message small{font-size:.66rem;font-weight:800;letter-spacing:.1em;color:var(--brand)}
+.nutrition-chat-message.you small{color:#d4eddd}.nutrition-chat-message p{margin:8px 0;line-height:1.5}
+.nutrition-chat-items{display:grid;gap:6px;margin-top:12px}.nutrition-chat-items>div{display:flex;justify-content:space-between;gap:12px;padding:10px;border-radius:10px;background:var(--surface-2);font-size:.85rem}.nutrition-chat-items span{color:var(--muted);text-align:right}
