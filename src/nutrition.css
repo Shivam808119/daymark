@@ -8,3 +8,23 @@
 .nutrition-inline { margin-top:22px; }.nutrition-week-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }.nutrition-week-stats>div { padding:14px; background:var(--surface-2); border-radius:12px; }.nutrition-week-stats b,.nutrition-week-stats span { display:block; }.nutrition-week-stats span { color:var(--muted); font-size:.75rem; margin-top:5px; }.nutrition-week-list { display:grid; gap:12px; margin:20px 0; }.nutrition-week-row { display:grid; grid-template-columns:85px 1fr 150px; gap:12px; align-items:center; font-size:.8rem; }.nutrition-week-row small { text-align:right; color:var(--muted); }.nutrition-week-bar { margin:4px 0; }.nutrition-week-bar.protein i { background:#c4954f; }
 @media(max-width:700px){.nutrition-columns{grid-template-columns:1fr}.nutrition-week-stats{grid-template-columns:1fr 1fr}.nutrition-week-row{grid-template-columns:64px 1fr}.nutrition-week-row small{grid-column:2;text-align:left}.nutrition-hero>span{font-size:55px}}
 @media(max-width:420px){.nutrition-metrics{grid-template-columns:1fr}.nutrition-form-pair{grid-template-columns:1fr}}
+
+/* Nourishment summaries */
+.nutrition-inline { border:1px solid var(--line); border-radius:24px; overflow:hidden; }
+.nutrition-inline h2 { margin:6px 0 8px; }
+.nutrition-week-stats>div { padding:20px; border:1px solid var(--line); border-radius:16px; }
+.nutrition-week-stats b { font-size:1.5rem; color:var(--brand); }
+.nutrition-week-list { gap:8px; }
+.nutrition-week-row { grid-template-columns:110px 1fr 155px; padding:13px 16px; border:1px solid var(--line); border-radius:14px; background:var(--surface-2); }
+.nutrition-week-row>span { color:var(--muted); }
+.nutrition-week-row small { font-weight:700; }
+.nutrition-review-meals { display:grid; gap:8px; margin-top:18px; }
+.nutrition-review-meals>div { display:flex; justify-content:space-between; align-items:center; gap:12px; border:1px solid var(--line); background:var(--surface-2); padding:14px 16px; border-radius:14px; }
+.nutrition-review-meals span small { display:block; color:var(--muted); margin-top:4px; }
+.nutrition-review-meals strong { color:var(--brand); text-align:right; }
+.nutrition-review-meals strong small { color:var(--muted); font-weight:500; }
+.nutrition-upload { position:relative; transition:border-color .2s,transform .2s; }
+.nutrition-upload:hover { border-color:var(--brand); transform:translateY(-1px); }
+.nutrition-upload input[type=file] { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
+.nutrition-upload:focus-within { outline:2px solid var(--brand); outline-offset:3px; }
+@media(max-width:700px){.nutrition-week-row{grid-template-columns:85px 1fr}.nutrition-week-row small{grid-column:2;text-align:left}.nutrition-review-meals>div{align-items:flex-start;flex-direction:column}.nutrition-review-meals strong{text-align:left}}
