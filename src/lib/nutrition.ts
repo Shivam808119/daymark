@@ -20,11 +20,16 @@ export async function loadNutrition(): Promise<NutritionData> {
 export function dayNutrition(data: NutritionData, date: string) {
   const meals = data.meals.filter(m => m.entry_date === date);
   const goal = data.goals.filter(g => g.effective_date <= date).sort((a,b) => b.effective_date.localeCompare(a.effective_date))[0] ?? null;
-  return { meals, goal, calories: meals.reduce((n,m) => n + Number(m.calories),0), protein: meals.reduce((n,m) => n + Number(m.protein),0) };
+  return { meals, goal: goal && Number(goal.calories) > 0 && Number(goal.protein) > 0 ? goal : null, calories: meals.reduce((n,m) => n + Number(m.calories),0), protein: meals.reduce((n,m) => n + Number(m.protein),0) };
 }
 export async function currentUserId() { const { data, error } = await supabase!.auth.getUser(); if (error || !data.user) throw new Error('Please sign in again.'); return data.user.id; }
 export async function saveNutritionGoal(calories: number, protein: number) {
   const { error } = await supabase!.from('nutrition_goals').upsert({ user_id: await currentUserId(), effective_date: isoToday(), calories, protein }, { onConflict: 'user_id,effective_date' }); if (error) throw error;
+  window.dispatchEvent(new Event('daymark-nutrition-changed'));
+}
+export async function clearNutritionGoal() {
+  const { error } = await supabase!.from('nutrition_goals').upsert({ user_id: await currentUserId(), effective_date: isoToday(), calories: 0, protein: 0 }, { onConflict: 'user_id,effective_date' });
+  if (error) throw error;
   window.dispatchEvent(new Event('daymark-nutrition-changed'));
 }
 export async function saveMeal(meal: Omit<Meal, 'id'>, id?: string) {
