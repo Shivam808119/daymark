@@ -2,11 +2,11 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import { listOwned, removeOwned, saveOwned, updateOwned } from './lib/api';
 import { failure } from './util';
 
-type Topic = { id: string; goal_id: string | null; parent_id: string | null; title: string; status: string };
+type Topic = { id: string; goal_id: string | null; parent_id: string | null; title: string; status: string; description?: string };
 
 export function GoalTopics({ goalId }: { goalId: string }) {
   const [topics, setTopics] = useState<Topic[]>([]); const [error, setError] = useState(''); const [busy, setBusy] = useState(false); const [editing, setEditing] = useState<string | null>(null); const [draft, setDraft] = useState('');
-  const load = useCallback(async () => { try { setTopics((await listOwned<Topic>('planning_actions')).filter(t => t.goal_id === goalId)); setError(''); } catch (e) { setError(failure(e)); } }, [goalId]);
+  const load = useCallback(async () => { try { setTopics((await listOwned<Topic>('planning_actions')).filter(t => t.goal_id === goalId && !t.description?.startsWith('daymark-project:'))); setError(''); } catch (e) { setError(failure(e)); } }, [goalId]);
   useEffect(() => { void load(); }, [load]);
   async function run(fn: () => Promise<unknown>) { setBusy(true); try { await fn(); await load(); } catch (e) { setError(failure(e)); } finally { setBusy(false); } }
   function add(e: FormEvent<HTMLFormElement>, parentId: string | null) { e.preventDefault(); const form=e.currentTarget; const input=new FormData(form); const title=String(input.get('title') || '').trim(); if (!title) return; void run(async () => { await saveOwned('planning_actions', { goal_id: goalId, parent_id: parentId, title, status: 'planned' }); form.reset(); }); }

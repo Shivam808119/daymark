@@ -4,6 +4,7 @@ import { isoToday } from './lib/planning';
 import type { Goal, GoalStep } from './lib/types';
 import { Title } from './ui';
 import { GoalTopics } from './GoalTopics';
+import { dedupeGoalSteps } from './lib/goalSteps';
 import { RoadmapStages } from './RoadmapStages';
 import './roadmap.css';
 import { failure, parse, splitItems } from './util';
@@ -13,7 +14,7 @@ const CATS: [string, string][] = [['personal', '🌱'], ['study', '📚'], ['hea
 const emoji = (c?: string | null) => CATS.find(x => x[0] === c)?.[1] ?? '🎯';
 const validDate = (date: string | null | undefined, fallback: string) => /^\d{4}-\d{2}-\d{2}$/.test(date ?? '') ? date! : fallback;
 const percentage = (g: G, all: GoalStep[]) => {
-  const steps = all.filter(s => s.goal_id === g.id && !s.title.includes('|[Reference] '));
+  const steps = dedupeGoalSteps(all.filter(s => s.goal_id === g.id && !s.title.includes('|[Reference] ')));
   return steps.length ? Math.round(steps.filter(s => s.done).length / steps.length * 100) : Math.min(100, Math.max(0, Number(g.completion_percentage ?? 0)));
 };
 const dateLabel = (date?: string | null) => date ? new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'No deadline';
@@ -84,38 +85,6 @@ export function Goals() {
       form.reset(); setSelected(id); setYear(Number(start.slice(0, 4))); setStatus('active'); setCat('all'); setAdding(false);
     });
   }
-  async function importRoadmap(file: File) {
-    try {
-      const data = JSON.parse(await file.text()) as { title: string; start: string; deadline: string; stages: {name: string; targets: string[]; projects: {title:string;description:string}[]; references:{title:string;url:string}[]}[] };
-      if (!data.title || !Array.isArray(data.stages) || !/^\d{4}-\d{2}-\d{2}$/.test(data.start) || !/^\d{4}-\d{2}-\d{2}$/.test(data.deadline)) throw new Error('Invalid roadmap file.');
-      if (goals.some(g => g.title.toLowerCase() === data.title.toLowerCase())) throw new Error('A goal with that name already exists.');
-      const id=crypto.randomUUID();
-      const rows = data.stages.flatMap((stage,index) => {
-        const name=`${String(index+1).padStart(2,'0')} ${stage.name}`;
-        return [...stage.targets.map((title,n)=>({goal_id:id,title:`${name}|${String(n+1).padStart(3,'0')} ${title}`,done:false})), ...stage.projects.map((project,n)=>({goal_id:id,title:`${name}|[Project] ${String(n+1).padStart(3,'0')} ${project.title} — ${project.description}`,done:false})), ...stage.references.map((ref,n)=>({goal_id:id,title:`${name}|[Reference] ${String(n+1).padStart(3,'0')} ${ref.title} — ${ref.url}`,done:false}))];
-      });
-      await saveOwned('goals',{id,title:data.title,category:'study',notes:'A personal learning roadmap with projects and industry references.',start_date:data.start,deadline:data.deadline,priority:'medium',status:'active',completion_percentage:0});
-      try { await upsertMany('goal_steps',rows); } catch (err) { throw new Error(`Goal created, but some roadmap entries could not be saved. ${failure(err)}`); }
-      setYear(Number(data.start.slice(0,4)));setSelected(id);setStatus('active');setCat('all');setAdding(false);await load();
-    } catch (err) { setMsg(failure(err)); }
-  }
-  async function appendRoadmap(file: File, goalId: string) {
-    try {
-      const data=JSON.parse(await file.text()) as {title:string;stages:{name:string;targets:string[];projects:{title:string;description:string}[];references:{title:string;url:string}[];industry?:string}[]};
-      if(!Array.isArray(data.stages))throw new Error('Invalid roadmap file.');
-      const goal=goals.find(g=>g.id===goalId); if(!goal)throw new Error('Select a goal first.');
-      const expected=data.title==='fullstack' ? /full.stack/i.test(goal.title) : data.title==='academic' ? /academic book/i.test(goal.title) : false;
-      if(!expected)throw new Error('This file belongs to a different goal.');
-      const existing=new Set(steps.filter(s=>s.goal_id===goalId).map(s=>s.title.toLowerCase()));
-      const rows=data.stages.flatMap(stage=>[
-        ...stage.targets.map(title=>({goal_id:goalId,title:`${stage.name}|${title}`,done:false})),
-        ...stage.projects.map(project=>({goal_id:goalId,title:`${stage.name}|[Project] ${project.title} — ${project.description}`,done:false})),
-        ...stage.references.map(ref=>({goal_id:goalId,title:`${stage.name}|[Reference] ${ref.title} — ${ref.url}`,done:false})),
-        ...((stage.industry ?? '').split('\n').map(x=>x.trim()).filter(x=>x && !/^https?:/.test(x)).map(text=>({goal_id:goalId,title:`${stage.name}|[Reference] Industry: ${text}`,done:false})))
-      ]).filter(row=>!existing.has(row.title.toLowerCase()));
-      await upsertMany('goal_steps',rows); await load(); setMsg(`Added ${rows.length} roadmap entries. Existing progress was kept.`);
-    } catch(err) {setMsg(failure(err));}
-  }
   function remove(g: G) {
     if (window.confirm(`Delete “${g.title}” and its milestones permanently?`)) void run(async () => { await removeOwned('goals', g.id); setSelected(null); });
   }
@@ -141,7 +110,6 @@ export function Goals() {
       <textarea name="checklist" rows={4} placeholder={'Break it into milestones, one per line (optional)\nLearn React\nBuild the app\nPublish it'}/>
       <div className="gf-row"><label>Category<select name="category">{CATS.map(([name, symbol]) => <option key={name} value={name}>{symbol} {name}</option>)}</select></label><label>Start<input type="date" name="start" defaultValue={today} required/></label><label>Target date<input type="date" name="deadline" defaultValue={`${year}-12-31`} required/></label></div>
       <button className="btn">Create my goal →</button>
-      <label className="chip">Import roadmap JSON<input type="file" accept="application/json,.json" onChange={e=>{const file=e.target.files?.[0];if(file)void importRoadmap(file); e.currentTarget.value=""}}/></label>
     </form>}
     {msg && <p className="error" role="alert">{msg}</p>}
     <div className="goal-workspace-heading"><div><span className="goal-overline">YOUR FOCUS</span><h2>The goal studio</h2><p>Keep the big picture clear. Focus on one goal at a time.</p></div><span className="goal-counter">{filtered.length} showing</span></div>
@@ -154,7 +122,7 @@ export function Goals() {
       <div className="goal-rail" aria-label="Goal list">
         {filtered.map(g => {
           const p = percentage(g, steps);
-          const related = steps.filter(s => s.goal_id === g.id && !s.title.includes('|[Reference] '));
+          const related = dedupeGoalSteps(steps.filter(s => s.goal_id === g.id && !s.title.includes('|[Reference] ')));
           return <button key={g.id} className={`goal-rail-item ${focused?.id === g.id ? 'selected' : ''}`} onClick={() => { setSelected(g.id); setNewStep(''); setNotesOpen(false); setManageOpen(false); }}>
             <span className="goal-rail-top"><span className="goal-category">{emoji(g.category)} {g.category ?? 'personal'}</span><strong>{p}%</strong></span>
             <span className="goal-rail-title">{g.title}</span>
@@ -168,7 +136,7 @@ export function Goals() {
         <div className="goal-focus-header"><span className="goal-overline">FOCUS MODE · {emoji(focused.category)} {(focused.category ?? 'personal').toUpperCase()}</span><div className="goal-header-actions"><span className={`goal-focus-status ${completed(focused) ? 'is-done' : ''}`}>{completed(focused) ? '✓ Achieved' : focused.status === 'paused' ? 'Paused' : focused.status === 'archived' ? 'Archived' : remainingDays !== null && remainingDays < 0 ? 'Needs attention' : 'In progress'}</span><button type="button" className="goal-edit-toggle" aria-label={manageOpen ? 'Close goal management' : 'Manage goal'} aria-expanded={manageOpen} onClick={() => { setEditTitle(focused.title); setManageOpen(v => !v); }}>✎</button></div></div>
         <h2>{focused.title}</h2>{manageOpen && <form className="goal-rename" onSubmit={e => { e.preventDefault(); if (editTitle.trim() && editTitle.trim() !== focused.title) void run(() => updateOwned('goals', focused.id, { title: editTitle.trim() })); }}><label htmlFor="goal-title-edit">Goal name</label><div><input id="goal-title-edit" value={editTitle} onChange={e => setEditTitle(e.target.value)} maxLength={200}/><button className="chip" disabled={!editTitle.trim() || editTitle.trim() === focused.title}>Save name</button></div></form>}
         {focused.notes && <div className="goal-focus-notes"><button className="plain" onClick={() => setNotesOpen(v => !v)}>{notesOpen ? '▴ Hide your vision' : '▾ Read your vision & notes'}</button>{notesOpen && <p>{focused.notes}</p>}</div>}
-        {manageOpen && <><GoalTopics goalId={focused.id}/><label className="chip">Add roadmap to this goal<input type="file" accept="application/json,.json" onChange={e=>{const file=e.currentTarget.files?.[0];if(file)void appendRoadmap(file,focused.id);e.currentTarget.value=''}}/></label></>}
+        {manageOpen && <GoalTopics goalId={focused.id}/>}
         <RoadmapStages goal={focused} steps={focusSteps} manageOpen={manageOpen} run={run}/>
         {manageOpen && <><form className="goal-milestone-add" onSubmit={e => { e.preventDefault(); if (!newStep.trim()) return; const title = newStep.trim(); setNewStep(''); void run(() => saveOwned('goal_steps', { goal_id: focused.id, title, done: false })); }}><input value={newStep} onChange={e => setNewStep(e.target.value)} placeholder="What's the next small step?"/><button className="btn" disabled={!newStep.trim()}>+ Add step</button></form>
         {!focusSteps.length && splitItems(focused.notes ?? '').length >= 2 && <button className="chip" onClick={() => void run(() => upsertMany('goal_steps', splitItems(focused.notes ?? '').map(title => ({ goal_id: focused.id, title, done: false }))))}>Turn notes into a checklist</button>}
