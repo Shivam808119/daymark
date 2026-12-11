@@ -23,7 +23,7 @@ const clean = (v: Record<string, unknown>) =>
 
 /** Read every row the signed-in user owns (RLS enforces ownership). */
 export async function listOwned<T>(table: string): Promise<T[]> {
-  if (table === 'goal_steps') {
+  if (table === 'goal_steps' || table === 'planning_actions') {
     const rows: T[] = [];
     for (let offset = 0; ; offset += 500) {
       const { data, error } = await client().from(table).select('*').order('id').range(offset, offset + 499);
