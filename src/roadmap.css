@@ -11,3 +11,4 @@
 :root[data-theme='dark'] .roadmap-overview-note strong{color:#a6e3bf}
 :root[data-theme='dark'] .roadmap-stage-progress small{color:#c9dbd0;opacity:1}
 :root[data-theme='dark'] .roadmap-done{color:#b2c5b8}
+:root[data-theme='dark'] .roadmap-stats > span > span{color:#c3d9cc}
