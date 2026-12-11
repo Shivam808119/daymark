@@ -4,7 +4,7 @@ import { isoToday } from './lib/planning';
 import type { Goal, GoalStep } from './lib/types';
 import { Title } from './ui';
 import { GoalTopics } from './GoalTopics';
-import { RoadmapStages, isRoadmap } from './RoadmapStages';
+import { RoadmapStages } from './RoadmapStages';
 import './roadmap.css';
 import { failure, parse, splitItems } from './util';
 
@@ -48,8 +48,8 @@ export function Goals() {
       setMsg('');
     } catch (err) { setMsg(failure(err)); }
   }, []);
-  useEffect(() => { void load(); }, [load]);
-  const yearGoals = goals.filter(g => validDate(g.start_date, `${year}-01-01`) <= `${year}-12-31` && validDate(g.deadline, `${year}-12-31`) >= `${year}-01-01`);
+  useEffect(() => { void load(); const refresh = () => { if (document.visibilityState === 'visible') void load(); }; document.addEventListener('visibilitychange', refresh); window.addEventListener('focus', refresh); return () => { document.removeEventListener('visibilitychange', refresh); window.removeEventListener('focus', refresh); }; }, [load]);
+  const yearGoals = goals.filter(g => (year === parse(isoToday()).getFullYear() || validDate(g.start_date, `${year}-01-01`) <= `${year}-12-31`) && validDate(g.deadline, `${year}-12-31`) >= `${year}-01-01`);
   const completed = (g: G) => g.status === 'completed' || percentage(g, steps) >= 100;
   const filtered = yearGoals.filter(g => {
     if (cat !== 'all' && g.category !== cat) return false;
@@ -68,7 +68,6 @@ export function Goals() {
   const upcoming = active.filter(g => g.deadline && g.deadline >= today && g.deadline <= new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10)).length;
   const overdue = active.filter(g => g.deadline && g.deadline < today).length;
   const average = yearGoals.length ? Math.round(yearGoals.reduce((sum, g) => sum + percentage(g, steps), 0) / yearGoals.length) : 0;
-  const nextStep = focusSteps.find(s => !s.done);
   const remainingDays = focused?.deadline ? Math.round((parse(focused.deadline).getTime() - parse(today).getTime()) / 86400000) : null;
   async function run(action: () => Promise<unknown>) { try { await action(); await load(); } catch (err) { setMsg(failure(err)); } }
   async function add(e: FormEvent<HTMLFormElement>) {
@@ -82,7 +81,7 @@ export function Goals() {
     await run(async () => {
       await saveOwned('goals', { id, title: String(f.get('title')).trim(), category: String(f.get('category')), notes: String(f.get('notes') ?? ''), start_date: start, deadline, priority: 'medium', status: 'active', completion_percentage: 0 });
       await upsertMany('goal_steps', splitItems(String(f.get('checklist') ?? '')).map(title => ({ goal_id: id, title, done: false })));
-      form.reset(); setSelected(id); setStatus('active'); setCat('all'); setAdding(false);
+      form.reset(); setSelected(id); setYear(Number(start.slice(0, 4))); setStatus('active'); setCat('all'); setAdding(false);
     });
   }
   function remove(g: G) {
@@ -118,7 +117,7 @@ export function Goals() {
       <div className="chips">{[['active', 'In progress'], ['all', 'All'], ['completed', 'Finished'], ['paused', 'Paused'], ['archived', 'Archived']].map(([key, label]) => <button className={`chip ${status === key ? 'on' : ''}`} onClick={() => setStatus(key)} key={key}>{label}</button>)}</div>
       <div className="chips">{['all', ...CATS.map(x => x[0])].map(c => <button key={c} className={`chip cap ${cat === c ? 'on' : ''}`} onClick={() => setCat(c)}>{c === 'all' ? 'All types' : `${emoji(c)} ${c}`}</button>)}</div>
     </div>
-    <div className={`goal-workspace ${isRoadmap(focusSteps) ? 'has-learning-roadmap' : ''}`}>
+    <div className={`goal-workspace has-learning-roadmap`}>
       <div className="goal-rail" aria-label="Goal list">
         {filtered.map(g => {
           const p = percentage(g, steps);
@@ -135,12 +134,9 @@ export function Goals() {
       {focused && <article className="goal-focus" key={focused.id}>
         <div className="goal-focus-header"><span className="goal-overline">FOCUS MODE · {emoji(focused.category)} {(focused.category ?? 'personal').toUpperCase()}</span><div className="goal-header-actions"><span className={`goal-focus-status ${completed(focused) ? 'is-done' : ''}`}>{completed(focused) ? '✓ Achieved' : focused.status === 'paused' ? 'Paused' : focused.status === 'archived' ? 'Archived' : remainingDays !== null && remainingDays < 0 ? 'Needs attention' : 'In progress'}</span><button type="button" className="goal-edit-toggle" aria-label={manageOpen ? 'Close goal management' : 'Manage goal'} aria-expanded={manageOpen} onClick={() => { setEditTitle(focused.title); setManageOpen(v => !v); }}>✎</button></div></div>
         <h2>{focused.title}</h2>{manageOpen && <form className="goal-rename" onSubmit={e => { e.preventDefault(); if (editTitle.trim() && editTitle.trim() !== focused.title) void run(() => updateOwned('goals', focused.id, { title: editTitle.trim() })); }}><label htmlFor="goal-title-edit">Goal name</label><div><input id="goal-title-edit" value={editTitle} onChange={e => setEditTitle(e.target.value)} maxLength={200}/><button className="chip" disabled={!editTitle.trim() || editTitle.trim() === focused.title}>Save name</button></div></form>}
-        {!isRoadmap(focusSteps) && <div className="goal-focus-progress"><div className="goal-focus-number"><strong>{focusProgress}%</strong><span>complete</span></div><div className="goal-focus-progress-body"><div className="goal-progress-track"><i style={{ width: `${focusProgress}%` }}/></div><p>{focusSteps.length ? `${focusSteps.filter(s => s.done).length} / ${focusSteps.length} steps completed` : 'Add milestones to see automatic progress'}</p><small>{dateLabel(focused.start_date)} – {dateLabel(focused.deadline)}</small></div></div>}
-        {!isRoadmap(focusSteps) && !completed(focused) && nextStep && <div className="goal-next"><span>✦ YOUR NEXT MOVE</span><p>{parseMilestone(nextStep.title, focused.start_date).topic && <small>{parseMilestone(nextStep.title, focused.start_date).topic}</small>}{parseMilestone(nextStep.title, focused.start_date).detail}</p>{parseMilestone(nextStep.title, focused.start_date).date && <time className="goal-next-date" dateTime={parseMilestone(nextStep.title, focused.start_date).date}>◷ {displayMilestoneDate(parseMilestone(nextStep.title, focused.start_date).date!)}</time>}<button className="btn" onClick={() => void run(() => updateOwned('goal_steps', nextStep.id, { done: true }))}>Mark done ✓</button></div>}
         {focused.notes && <div className="goal-focus-notes"><button className="plain" onClick={() => setNotesOpen(v => !v)}>{notesOpen ? '▴ Hide your vision' : '▾ Read your vision & notes'}</button>{notesOpen && <p>{focused.notes}</p>}</div>}
-        {!isRoadmap(focusSteps) && <div className="goal-milestone-heading"><div><h3>Your milestones</h3><p>Turn each small action into a win.</p></div><b>{focusSteps.filter(s => s.done).length} / {focusSteps.length}</b></div>}
         {manageOpen && <GoalTopics goalId={focused.id}/>}
-        {isRoadmap(focusSteps) ? <RoadmapStages steps={focusSteps} manageOpen={manageOpen} run={run}/> : <MilestoneList steps={focusSteps} startDate={focused.start_date} manageOpen={manageOpen} run={run}/>}
+        <RoadmapStages goal={focused} steps={focusSteps} manageOpen={manageOpen} run={run}/>
         {manageOpen && <><form className="goal-milestone-add" onSubmit={e => { e.preventDefault(); if (!newStep.trim()) return; const title = newStep.trim(); setNewStep(''); void run(() => saveOwned('goal_steps', { goal_id: focused.id, title, done: false })); }}><input value={newStep} onChange={e => setNewStep(e.target.value)} placeholder="What's the next small step?"/><button className="btn" disabled={!newStep.trim()}>+ Add step</button></form>
         {!focusSteps.length && splitItems(focused.notes ?? '').length >= 2 && <button className="chip" onClick={() => void run(() => upsertMany('goal_steps', splitItems(focused.notes ?? '').map(title => ({ goal_id: focused.id, title, done: false }))))}>Turn notes into a checklist</button>}
         {!focusSteps.length && <div className="goal-manual"><span>Or set progress manually</span><button className="chip" onClick={() => void run(() => updateOwned('goals', focused.id, { completion_percentage: Math.max(0, focusProgress - 10) }))}>−10%</button><button className="chip" onClick={() => void run(() => updateOwned('goals', focused.id, { completion_percentage: Math.min(100, focusProgress + 10) }))}>+10%</button></div>}
@@ -150,7 +146,7 @@ export function Goals() {
   </section>;
 }
 
-function MilestoneList({ steps, startDate, manageOpen, run }: { steps: GoalStep[]; startDate?: string | null; manageOpen: boolean; run: (action: () => Promise<unknown>) => Promise<void> }) {
+export function MilestoneList({ steps, startDate, manageOpen, run }: { steps: GoalStep[]; startDate?: string | null; manageOpen: boolean; run: (action: () => Promise<unknown>) => Promise<void> }) {
   const parsed = steps.map((step, index) => ({ step, index, ...parseMilestone(step.title, startDate) }));
   const grouped = parsed.length > 0 && parsed.every(item => item.date && item.topic);
   const row = (item: typeof parsed[number], related: typeof parsed = []) => {
