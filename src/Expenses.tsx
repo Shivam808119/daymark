@@ -1,3 +1,4 @@
+import './expenses.css';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { listOwned, removeOwned, saveOwned, updateOwned, upsertMany } from './lib/api';
 import { notify } from './lib/notify';
@@ -117,7 +118,7 @@ export function Expenses() {
   }
 
   return (
-    <section>
+    <section className="expenses-page">
       <Title eyebrow="Financial clarity" title="Know where it all goes." text="Understand your spending at a glance, build better habits and stay aware of upcoming bills." />
       <div className="yearbar">
         <button className="chip" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Previous month">‹</button>
