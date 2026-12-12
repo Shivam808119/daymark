@@ -17,7 +17,258 @@ const referenceLinks: [RegExp, string, string][] = [
  [/arm — processor|actual processors are designed/i, 'https://www.arm.com/architecture/cpu', 'Arm CPU architecture'],
  [/nvidia — grace/i, 'https://developer.nvidia.com/blog/nvidia-grace-cpu-superchip-architecture-in-depth/', 'NVIDIA Grace architecture'],
 ];
+const sourcePlanReferences: Record<string, [string,string]> = {
+ "arm — processor architecture": [
+  "https://www.arm.com/architecture/cpu",
+  "Arm — Processor Architecture"
+ ],
+ "study how modern risc instruction sets, registers, memory models and processor architecture work.": [
+  "https://www.arm.com/architecture/cpu",
+  "Arm — Processor Architecture"
+ ],
+ "nvidia — grace cpu architecture": [
+  "https://developer.nvidia.com/blog/nvidia-grace-cpu-superchip-architecture-in-depth",
+  "NVIDIA — Grace CPU Architecture"
+ ],
+ "understand how actual processors are designed for high-performance computing and ai workloads.": [
+  "https://developer.nvidia.com/blog/nvidia-grace-cpu-superchip-architecture-in-depth",
+  "NVIDIA — Grace CPU Architecture"
+ ],
+ "nvidia — rubin gpu architecture": [
+  "https://developer.nvidia.com/blog/inside-nvidia-rubin-gpu-architecture-powering-the-era-of-agentic-ai/",
+  "NVIDIA — Rubin GPU Architecture"
+ ],
+ "explore modern ai accelerator architecture and how hardware supports ai applications.": [
+  "https://developer.nvidia.com/blog/inside-nvidia-rubin-gpu-architecture-powering-the-era-of-agentic-ai/",
+  "NVIDIA — Rubin GPU Architecture"
+ ],
+ "risc-v international": [
+  "https://riscv.org/",
+  "RISC-V International"
+ ],
+ "explore open instruction-set architecture and processor development.": [
+  "https://riscv.org/",
+  "RISC-V International"
+ ],
+ "gem5 computer architecture simulator": [
+  "https://www.gem5.org/",
+  "gem5 Computer Architecture Simulator"
+ ],
+ "see how researchers simulate and evaluate modern computer systems.": [
+  "https://www.gem5.org/",
+  "gem5 Computer Architecture Simulator"
+ ],
+ "netflix — python at netflix": [
+  "https://netflixtechblog.com/python-at-netflix-bba45dae649e",
+  "Netflix — Python at Netflix"
+ ],
+ "see how netflix uses python across automation, infrastructure, machine learning and data science.": [
+  "https://netflixtechblog.com/python-at-netflix-bba45dae649e",
+  "Netflix — Python at Netflix"
+ ],
+ "netflix — supporting diverse ml systems": [
+  "https://netflixtechblog.com/supporting-diverse-ml-systems-at-netflix-2d2e6b6d205d",
+  "Netflix — Supporting Diverse ML Systems"
+ ],
+ "understand how python-based data tools support production machine learning applications.": [
+  "https://netflixtechblog.com/supporting-diverse-ml-systems-at-netflix-2d2e6b6d205d",
+  "Netflix — Supporting Diverse ML Systems"
+ ],
+ "netflix — data engineering and media machine learning": [
+  "https://netflixtechblog.com/from-facts-metrics-to-media-machine-learning-evolving-the-data-engineering-function-at-netflix-6dcc91058d8d",
+  "Netflix — Data Engineering and Media Machine Learning"
+ ],
+ "explore the connection between data processing, software engineering and production ai.": [
+  "https://netflixtechblog.com/from-facts-metrics-to-media-machine-learning-evolving-the-data-engineering-function-at-netflix-6dcc91058d8d",
+  "Netflix — Data Engineering and Media Machine Learning"
+ ],
+ "nvidia — cublas": [
+  "https://developer.nvidia.com/cublas",
+  "NVIDIA — cuBLAS"
+ ],
+ "explore how gpu-accelerated matrix operations support neural networks, machine learning and scientific computing.": [
+  "https://developer.nvidia.com/cublas",
+  "NVIDIA — cuBLAS"
+ ],
+ "nvidia — machine learning and analytics": [
+  "https://developer.nvidia.com/machine-learning",
+  "NVIDIA — Machine Learning and Analytics"
+ ],
+ "see how mathematical computation is accelerated for real ai and data science applications.": [
+  "https://developer.nvidia.com/machine-learning",
+  "NVIDIA — Machine Learning and Analytics"
+ ],
+ "nvidia — cuda libraries": [
+  "https://docs.nvidia.com/cuda-libraries/index.html",
+  "NVIDIA — CUDA Libraries"
+ ],
+ "understand how linear algebra and tensor operations become high-performance computing libraries.": [
+  "https://docs.nvidia.com/cuda-libraries/index.html",
+  "NVIDIA — CUDA Libraries"
+ ],
+ "microsoft — c++ engineering": [
+  "https://developer.microsoft.com/en-us/cpp",
+  "Microsoft — C++ Engineering"
+ ],
+ "explore professional c++ development, compiler technology, game development tools and performance engineering.": [
+  "https://developer.microsoft.com/en-us/cpp",
+  "Microsoft — C++ Engineering"
+ ],
+ "microsoft — c++ team blog": [
+  "https://devblogs.microsoft.com/cppblog/",
+  "Microsoft — C++ Team Blog"
+ ],
+ "follow real engineering work on compiler optimization, language features and production c++ development.": [
+  "https://devblogs.microsoft.com/cppblog/",
+  "Microsoft — C++ Team Blog"
+ ],
+ "nvidia — cuda optimization": [
+  "https://developer.nvidia.com/blog/the-modern-cuda-toolbox-in-practice-a-step-by-step-optimization-walkthrough",
+  "NVIDIA — CUDA Optimization"
+ ],
+ "understand how performance-critical programs are profiled, debugged and optimized for gpu workloads.": [
+  "https://developer.nvidia.com/blog/the-modern-cuda-toolbox-in-practice-a-step-by-step-optimization-walkthrough",
+  "NVIDIA — CUDA Optimization"
+ ],
+ "llvm — industrial compiler infrastructure": [
+  "https://llvm.org/docs/",
+  "LLVM — Industrial Compiler Infrastructure"
+ ],
+ "explore how modern compilers translate and optimize programming languages.": [
+  "https://llvm.org/docs/",
+  "LLVM — Industrial Compiler Infrastructure"
+ ],
+ "google research — algorithms and optimization": [
+  "https://research.google/teams/algorithms-optimization/",
+  "Google Research — Algorithms and Optimization"
+ ],
+ "explore research on algorithms, graph analysis, optimization and their applications across google's business.": [
+  "https://research.google/teams/algorithms-optimization/",
+  "Google Research — Algorithms and Optimization"
+ ],
+ "google or-tools": [
+  "https://developers.google.com/optimization",
+  "Google OR-Tools"
+ ],
+ "understand how mathematical optimization solves scheduling, routing and resource allocation problems.": [
+  "https://developers.google.com/optimization",
+  "Google OR-Tools"
+ ],
+ "llvm compiler infrastructure": [
+  "https://llvm.org/docs/",
+  "LLVM Compiler Infrastructure"
+ ],
+ "observe how discrete structures, graphs and formal rules are applied in compiler engineering.": [
+  "https://llvm.org/docs/",
+  "LLVM Compiler Infrastructure"
+ ],
+ "netflix — a/b testing and data science": [
+  "https://netflixtechblog.com/a-b-testing-and-beyond-improving-the-netflix-streaming-experience-with-experimentation-and-data-5b0ae9295bdf",
+  "Netflix — A/B Testing and Data Science"
+ ],
+ "understand how controlled experiments and statistical reasoning improve streaming products.": [
+  "https://netflixtechblog.com/a-b-testing-and-beyond-improving-the-netflix-streaming-experience-with-experimentation-and-data-5b0ae9295bdf",
+  "Netflix — A/B Testing and Data Science"
+ ],
+ "netflix — experimentation at scale": [
+  "https://netflixtechblog.com/experimentation-is-a-major-focus-of-data-science-across-netflix-f67923f8e985",
+  "Netflix — Experimentation at Scale"
+ ],
+ "see how a technology company develops infrastructure to run and measure experiments.": [
+  "https://netflixtechblog.com/experimentation-is-a-major-focus-of-data-science-across-netflix-f67923f8e985",
+  "Netflix — Experimentation at Scale"
+ ],
+ "netflix — decision making": [
+  "https://netflixtechblog.com/decision-making-at-netflix-33065fa06481",
+  "Netflix — Decision Making"
+ ],
+ "study how statistical experiments and causal reasoning inform product decisions.": [
+  "https://netflixtechblog.com/decision-making-at-netflix-33065fa06481",
+  "Netflix — Decision Making"
+ ],
+ "arm — cpu architecture": [
+  "https://www.arm.com/architecture/cpu",
+  "Arm — CPU Architecture"
+ ],
+ "connect your simulated processor with real instruction-set architecture.": [
+  "https://www.arm.com/architecture/cpu",
+  "Arm — CPU Architecture"
+ ],
+ "nvidia — cpu architecture": [
+  "https://developer.nvidia.com/blog/nvidia-grace-cpu-superchip-architecture-in-depth",
+  "NVIDIA — CPU Architecture"
+ ],
+ "explore modern processor design, memory systems and computing infrastructure.": [
+  "https://developer.nvidia.com/blog/nvidia-grace-cpu-superchip-architecture-in-depth",
+  "NVIDIA — CPU Architecture"
+ ],
+ "llvm — compiler engineering": [
+  "https://llvm.org/docs/",
+  "LLVM — Compiler Engineering"
+ ],
+ "compare your educational compiler and code generator with industrial compiler infrastructure.": [
+  "https://llvm.org/docs/",
+  "LLVM — Compiler Engineering"
+ ],
+ "llvm — industry projects": [
+  "https://www.llvm.org/ProjectsWithLLVM/",
+  "LLVM — Industry Projects"
+ ],
+ "explore real applications that use llvm technology.": [
+  "https://www.llvm.org/ProjectsWithLLVM/",
+  "LLVM — Industry Projects"
+ ],
+ "linux kernel documentation": [
+  "https://docs.kernel.org/",
+  "Linux Kernel Documentation"
+ ],
+ "explore real operating system components, device drivers and memory management.": [
+  "https://docs.kernel.org/",
+  "Linux Kernel Documentation"
+ ],
+ "google v8 — javascript engine": [
+  "https://v8.dev/",
+  "Google V8 — JavaScript Engine"
+ ],
+ "explore the technology that executes javascript in chrome and node.js.": [
+  "https://v8.dev/",
+  "Google V8 — JavaScript Engine"
+ ],
+ "google v8 — engineering blog": [
+  "https://v8.dev/blog",
+  "Google V8 — Engineering Blog"
+ ],
+ "follow real compiler, garbage collection and runtime optimization work.": [
+  "https://v8.dev/blog",
+  "Google V8 — Engineering Blog"
+ ],
+ "google v8 — maglev compiler": [
+  "https://v8.dev/blog/maglev",
+  "Google V8 — Maglev Compiler"
+ ],
+ "understand how an industrial javascript compiler optimizes code execution.": [
+  "https://v8.dev/blog/maglev",
+  "Google V8 — Maglev Compiler"
+ ],
+ "google v8 — compiler architecture improvements": [
+  "https://v8.dev/blog/leaving-the-sea-of-nodes",
+  "Google V8 — Compiler Architecture Improvements"
+ ],
+ "study a real engineering decision about changing an optimizing compiler's internal representation.": [
+  "https://v8.dev/blog/leaving-the-sea-of-nodes",
+  "Google V8 — Compiler Architecture Improvements"
+ ],
+ "llvm — compiler infrastructure": [
+  "https://llvm.org/docs/",
+  "LLVM — Compiler Infrastructure"
+ ],
+ "understand how programming abstractions eventually become optimized machine instructions.": [
+  "https://llvm.org/docs/",
+  "LLVM — Compiler Infrastructure"
+ ]
+};
 function referenceSuggestion(text: string): [string,string] | null {
+ const exact=sourcePlanReferences[text.replace(/^Industry:\s*/i, "").trim().toLowerCase()]; if(exact) return exact;
  const item = referenceLinks.find(([pattern]) => pattern.test(text));
  return item ? [item[1], item[2]] : null;
 }
