@@ -26,6 +26,33 @@ const referenceLinks: [RegExp, string, string][] = [
  [/^industry: reliable and scalable services$/i, 'https://sre.google/books/', 'Google SRE books'],
  [/^industry: reliable business automation$/i, 'https://www.rabbitmq.com/tutorials', 'RabbitMQ tutorials'],
  [/^industry: multi-tenant enterprise data management$/i, 'https://supabase.com/docs/guides/database/postgres/row-level-security', 'Supabase row-level security'],
+ [/^industry: saas dashboards and administrative panels$/i, 'https://www.patterns.dev/react/', 'React application patterns'],
+ [/^industry: e-commerce and customer-facing websites$/i, 'https://web.dev/learn/design', 'Responsive web design'],
+ [/^industry: interactive ai application interfaces$/i, 'https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API', 'Building interfaces with Fetch'],
+ [/^industry: backend services for saas products$/i, 'https://expressjs.com/en/guide/routing.html', 'Express routing'],
+ [/^industry: payment and order-processing apis$/i, 'https://docs.stripe.com/payments', 'Stripe payments documentation'],
+ [/^industry: real-time messaging and notification services$/i, 'https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API', 'MDN WebSockets guide'],
+ [/^industry: connecting ai models to production applications$/i, 'https://platform.openai.com/docs/overview', 'OpenAI API documentation'],
+ [/^industry: financial transaction storage and reconciliation$/i, 'https://www.postgresql.org/docs/current/tutorial-transactions.html', 'PostgreSQL transactions'],
+ [/^industry: e-commerce product and inventory databases$/i, 'https://www.mongodb.com/docs/manual/data-modeling/', 'MongoDB data modeling'],
+ [/^industry: educational records and user progress$/i, 'https://www.postgresql.org/docs/current/tutorial.html', 'PostgreSQL tutorial'],
+ [/^industry: commercial saas platforms$/i, 'https://nextjs.org/learn', 'Next.js application tutorial'],
+ [/^industry: enterprise management software$/i, 'https://martinfowler.com/eaaCatalog/', 'Enterprise application patterns'],
+ [/^industry: e-commerce platforms and payment systems$/i, 'https://docs.stripe.com/payments', 'Stripe payments documentation'],
+ [/^industry: education and productivity applications$/i, 'https://react.dev/learn', 'React learning guide'],
+ [/^industry: secure customer portals$/i, 'https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html', 'OWASP authorization guidance'],
+ [/^industry: cloud infrastructure for software companies$/i, 'https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html', 'AWS Well-Architected Framework'],
+ [/^industry: application hosting and monitoring$/i, 'https://opentelemetry.io/docs/', 'OpenTelemetry documentation'],
+ [/^industry: large-scale software engineering$/i, 'https://sre.google/books/', 'Google SRE books'],
+ [/^industry: high-traffic web applications$/i, 'https://sre.google/sre-book/introduction/', 'Google SRE introduction'],
+ [/^industry: distributed transaction-processing systems$/i, 'https://www.postgresql.org/docs/current/tutorial-transactions.html', 'PostgreSQL transactions'],
+ [/^industry: enterprise software architecture$/i, 'https://martinfowler.com/eaaCatalog/', 'Enterprise application patterns'],
+ [/^industry: ai-powered educational platforms$/i, 'https://platform.openai.com/docs/overview', 'OpenAI API documentation'],
+ [/^industry: business workflow automation$/i, 'https://www.rabbitmq.com/tutorials', 'RabbitMQ tutorials'],
+ [/^industry: intelligent customer support$/i, 'https://platform.openai.com/docs/overview', 'OpenAI API documentation'],
+ [/^industry: multimodal ai applications$/i, 'https://platform.openai.com/docs/guides/images-vision', 'OpenAI vision guide'],
+ [/^industry: ai-assisted financial record organization$/i, 'https://platform.openai.com/docs/guides/structured-outputs', 'Structured outputs guide'],
+
 ];
 const sourcePlanReferences: Record<string, [string,string]> = {
  "arm — processor architecture": [
@@ -308,7 +335,14 @@ function MilestoneEditor({step, label, display, manageOpen, run, allSteps}:{step
 function ProjectCard({step,label,goalId,manageOpen,run,allSteps,references}:{step:GoalStep;label:string;goalId:string;manageOpen:boolean;run:(action:()=>Promise<unknown>)=>Promise<void>;allSteps:GoalStep[];references:{step:GoalStep;label:string}[]}) {
  const [open,setOpen]=useState(false);
  const clean=label.replace(/^\[Project\] /,'').replace(/^\d{3} /,''); const projectName=clean.split(' — ')[0];
- const links = references.flatMap(({label: ref}) => { const text=ref.replace(/^\[Reference\] (?:\d{3} )?/,''); const split=text.lastIndexOf(' — '); const url=split>=0?text.slice(split+3):text; if (!/^https?:\/\//i.test(url)) return []; return [{name:split>=0?text.slice(0,split):url.replace(/^https?:\/\//i,'').split('/')[0],url}]; });
+ const links = Array.from(new Map(references.flatMap(({label: ref}) => {
+  const text=ref.replace(/^\[Reference\] (?:\d{3} )?/,''); const split=text.lastIndexOf(' — ');
+  const candidate=split>=0?text.slice(split+3):text; const suggested=referenceSuggestion(text);
+  const url=/^https?:\/\//i.test(candidate)?candidate:suggested?.[0]; if(!url)return [];
+  const label=split>=0?text.slice(0,split):suggested?.[1]||url;
+  const name=/^https?:\/\//i.test(label)?new URL(url).hostname.replace(/^www\./,''):label;
+  return [[url,{name,url}] as const];
+ })).values());
  return <details className="roadmap-project" onToggle={e=>setOpen(e.currentTarget.open)}><summary><span className="project-icon">◇</span><span><strong>{projectName}</strong><small>{clean.includes(' — ')?clean.slice(clean.indexOf(' — ')+3):'Open to see project details'}</small></span><span className="project-expand" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>{open && <div className="roadmap-project-content"><MilestoneEditor step={step} label={label} display={clean} manageOpen={manageOpen} run={run} allSteps={allSteps}/><ProjectSubtopics goalId={goalId} projectId={step.id} projectTitle={projectName} manageOpen={manageOpen}/>{links.length>0 && <div className="project-resource-list"><strong>Resources for this stage</strong><p>Use these references while building this project.</p><div>{links.map(link=><a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.name} ↗</a>)}</div></div>}</div>}</details>;
 }
 export function RoadmapStages({steps, goal, manageOpen, run}:{steps:GoalStep[];goal:Goal & {notes?:string|null};manageOpen:boolean;run:(action:()=>Promise<unknown>)=>Promise<void>}) {
