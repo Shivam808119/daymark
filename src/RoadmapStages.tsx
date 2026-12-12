@@ -16,6 +16,16 @@ const referenceLinks: [RegExp, string, string][] = [
  [/gem5|simulate and evaluate modern computer systems/i, 'https://www.gem5.org/', 'gem5 simulator'],
  [/arm — processor|actual processors are designed/i, 'https://www.arm.com/architecture/cpu', 'Arm CPU architecture'],
  [/nvidia — grace/i, 'https://developer.nvidia.com/blog/nvidia-grace-cpu-superchip-architecture-in-depth/', 'NVIDIA Grace architecture'],
+ [/^industry: design systems and reusable component libraries$/i, 'https://github.com/shadcn-ui/ui', 'shadcn/ui component library'],
+ [/^industry: responsive and accessible web applications$/i, 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility', 'MDN web accessibility'],
+ [/^industry: authentication and identity systems$/i, 'https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html', 'OWASP authentication guidance'],
+ [/^industry: high-speed application caching$/i, 'https://redis.io/docs/latest/', 'Redis documentation'],
+ [/^industry: automated software releases$/i, 'https://docs.github.com/en/actions', 'GitHub Actions documentation'],
+ [/^industry: container-based production environments$/i, 'https://docs.docker.com/', 'Docker documentation'],
+ [/^industry: enterprise document intelligence$/i, 'https://github.com/deepset-ai/haystack', 'Haystack document search'],
+ [/^industry: reliable and scalable services$/i, 'https://sre.google/books/', 'Google SRE books'],
+ [/^industry: reliable business automation$/i, 'https://www.rabbitmq.com/tutorials', 'RabbitMQ tutorials'],
+ [/^industry: multi-tenant enterprise data management$/i, 'https://supabase.com/docs/guides/database/postgres/row-level-security', 'Supabase row-level security'],
 ];
 const sourcePlanReferences: Record<string, [string,string]> = {
  "arm — processor architecture": [
