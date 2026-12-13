@@ -441,13 +441,39 @@ const csaResourceNotes: Record<string, {name:string; description:string}> = {
 };
 function academicResourceDescription(url: string): string {
  const host = url.toLowerCase();
+ if (host.includes('docs.python.org/3/library')) return 'Find the built-in Python modules available for files, data and everyday programming tasks.';
  if (host.includes('docs.python.org')) return 'Learn Python concepts and language features from the official documentation.';
  if (host.includes('mml-book')) return 'Read the mathematics foundations used in machine learning, with examples and exercises.';
+ if (host.includes('3blue1brown')) return 'Build geometric intuition for vectors, matrices and linear transformations.';
  if (host.includes('ocw.mit.edu')) return 'Study course notes, lectures and exercises from MIT OpenCourseWare.';
  if (host.includes('cppreference.com')) return 'Look up C++ language features and standard library behavior.';
+ if (host.includes('learncpp.com')) return 'Work through guided explanations and examples of modern C++.';
+ if (host.includes('cppcoreguidelines')) return 'Study practical guidelines for designing safer, clearer C++ programs.';
+ if (host.includes('exercism.org')) return 'Practise Python with exercises and feedback on solutions.';
+ if (host.includes('pytest.org')) return 'Learn to test Python programs and check their behavior automatically.';
+ if (host.includes('effectivepython.com')) return 'Explore practical techniques for writing clearer and more effective Python.';
+ if (host.includes('numpy.org/doc/stable/reference/random')) return 'Learn to generate random samples for simulations and probability experiments.';
+ if (host.includes('numpy.org')) return 'Use numerical array and linear-algebra tools in Python.';
+ if (host.includes('scipy') && host.includes('stats')) return 'Explore probability distributions and statistical functions in SciPy.';
+ if (host.includes('scipy')) return 'Explore scientific computing tools for numerical work in Python.';
+ if (host.includes('networkx')) return 'Learn to model, analyze and visualize graphs using Python.';
+ if (host.includes('visualgo')) return 'See graph and data-structure algorithms animated step by step.';
+ if (host.includes('sympy')) return 'Use symbolic mathematics to manipulate expressions and explore algebra.';
+ if (host.includes('stat110')) return 'Study probability through Harvard lectures and practice materials.';
+ if (host.includes('seeing-theory')) return 'Explore probability and statistics using interactive visual explanations.';
+ if (host.includes('craftinginterpreters')) return 'Learn how interpreters work, from language syntax to execution.';
+ if (host.includes('v8.dev')) return 'Explore how a production JavaScript engine implements and optimizes code.';
+ if (host.includes('llvm.org')) return 'Explore compiler infrastructure, tools and their documentation.';
+ if (host.includes('netflixtechblog')) return 'Read an industry engineering example and consider how its ideas apply in practice.';
+ if (host.includes('github.com')) return 'Examine the source code and documentation of a real software project.';
  if (host.includes('nand2tetris')) return 'Explore the course and projects for building a computer system from its foundations.';
  if (host.includes('sourceacademy') || host.includes('sicp')) return 'Explore the concepts and exercises from Structure and Interpretation of Computer Programs.';
  return 'Open this reference to explore the concepts and examples for this stage.';
+}
+function compactResourceName(text: string, link: string, split: number): string {
+ const title = split >= 0 ? text.slice(0,split) : '';
+ if (title && !/^https?:\/\//i.test(title)) return title;
+ try { return new URL(link).hostname.replace(/^www\./,''); } catch { return 'Open reference'; }
 }
 function CsaResources({references}:{references:{step:GoalStep;label:string}[]}) {
  const seen=new Set<string>();
@@ -504,7 +530,7 @@ export function RoadmapStages({steps, goal, manageOpen, run}:{steps:GoalStep[];g
         <div className="roadmap-list roadmap-project-list"><div className="roadmap-section-title"><h4>Projects</h4><span>{projects.length}</span></div>{projects.map(({step,label})=><ProjectCard key={step.id} step={step} label={label} goalId={goal.id} manageOpen={manageOpen} run={run} allSteps={steps} references={references} isCsa={isAcademic}/>)}{!projects.length && <p className="roadmap-empty">No projects in this stage yet.</p>}
         {manageOpen && <form className="project-subtopic-add" onSubmit={e=>{e.preventDefault(); const form=e.currentTarget; const title=String(new FormData(form).get('title')||'').trim(); if(title) {void run(()=>saveOwned('goal_steps',{goal_id:goal.id,title:`${name}|[Project] ${title}`,done:false})); form.reset();}}}><input name="title" aria-label={`Add a project to ${name}`} placeholder="New project name" maxLength={200} required/><button className="chip on">+ Project</button></form>}
       {isCsa && <CsaResources references={references}/>}
-      {(!isCsa || manageOpen) && (references.length>0 || manageOpen) && <details className="roadmap-resources"><summary><span className="resource-heading"><strong>Resources &amp; industry references</strong><small>Explore links and inspiration for this stage</small></span><span className="resource-count">{references.length} <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></span></summary><div>{references.map(({step,label})=>{const text=label.replace(/^\[Reference\] (?:\d{3} )?/,''); const split=text.lastIndexOf(' — '); const link=split>=0?text.slice(split+3):(/^https?:\/\//i.test(text)?text:''); const suggested=referenceSuggestion(text);return <div className="roadmap-reference" key={step.id}><span>REFERENCE</span>{/^https?:\/\//i.test(link)?<div className="academic-reference-body"><a href={link} target="_blank" rel="noopener noreferrer">{split>=0?text.slice(0,split):link.replace(/^https?:\/\//i,'').split('/')[0].replace(/^www\./,'')} ↗</a>{isAcademic && <p>{academicResourceDescription(link)}</p>}</div>:<span className="reference-description">{text}{suggested && <a href={suggested[0]} target="_blank" rel="noopener noreferrer">{suggested[1]} ↗</a>}</span>}{manageOpen&&<button type="button" className="chip" onClick={()=>void run(()=>removeOwned('goal_steps',step.id))}>Delete</button>}</div>})}{manageOpen && <form className="reference-add" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const data=new FormData(form);const title=String(data.get("title")||"").trim();const url=String(data.get("url")||"").trim();if(title && /^https?:\/\//i.test(url)){void run(()=>saveOwned("goal_steps",{goal_id:goal.id,title:`${name}|[Reference] ${title} — ${url}`,done:false}));form.reset();}}}><label>Reference name<input name="title" required maxLength={200} placeholder="e.g. GPU architecture" /></label><label>Reference link<input name="url" type="url" required pattern="https?://.*" placeholder="https://" /></label><button className="chip on">+ Add reference</button></form>}</div></details>}</div>
+      {(!isCsa || manageOpen) && (references.length>0 || manageOpen) && <details className="roadmap-resources"><summary><span className="resource-heading"><strong>Resources &amp; industry references</strong><small>Explore links and inspiration for this stage</small></span><span className="resource-count">{references.length} <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></span></summary><div>{references.map(({step,label})=>{const text=label.replace(/^\[Reference\] (?:\d{3} )?/,''); const split=text.lastIndexOf(' — '); const link=split>=0?text.slice(split+3):(/^https?:\/\//i.test(text)?text:''); const suggested=referenceSuggestion(text);return <div className="roadmap-reference" key={step.id}><span>REFERENCE</span>{/^https?:\/\//i.test(link)?<div className="academic-reference-body"><a href={link} target="_blank" rel="noopener noreferrer">{isAcademic ? compactResourceName(text,link,split) : split>=0?text.slice(0,split):link.replace(/^https?:\/\//i,'').split('/')[0].replace(/^www\./,'')} ↗</a>{isAcademic && <p>{academicResourceDescription(link)}</p>}</div>:<span className="reference-description">{text}{suggested && <a href={suggested[0]} target="_blank" rel="noopener noreferrer">{suggested[1]} ↗</a>}</span>}{manageOpen&&<button type="button" className="chip" onClick={()=>void run(()=>removeOwned('goal_steps',step.id))}>Delete</button>}</div>})}{manageOpen && <form className="reference-add" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const data=new FormData(form);const title=String(data.get("title")||"").trim();const url=String(data.get("url")||"").trim();if(title && /^https?:\/\//i.test(url)){void run(()=>saveOwned("goal_steps",{goal_id:goal.id,title:`${name}|[Reference] ${title} — ${url}`,done:false}));form.reset();}}}><label>Reference name<input name="title" required maxLength={200} placeholder="e.g. GPU architecture" /></label><label>Reference link<input name="url" type="url" required pattern="https?://.*" placeholder="https://" /></label><button className="chip on">+ Add reference</button></form>}</div></details>}</div>
       </div></div>
     </details>})}{!steps.length && <p>Add milestones using the pencil to begin tracking your progress.</p>}</div>
  </section>;
