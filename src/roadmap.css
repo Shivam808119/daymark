@@ -49,5 +49,6 @@
 
 /* Match the centered chevron used by project cards. */
 .roadmap-stage .resource-count span{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:#e5f2e9;color:#226b50;box-shadow:none;font-size:0;line-height:0}
-.roadmap-stage .resource-count span::after{content:'';display:block;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.roadmap-stage .resource-count span::after{content:none}
+.roadmap-stage .resource-count span svg{display:block;width:18px;height:18px}
 :root[data-theme=dark] .roadmap-stage .resource-count span{background:#345c47;color:#e3f5e8}
