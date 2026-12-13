@@ -52,3 +52,4 @@
 .roadmap-stage .resource-count span::after{content:none}
 .roadmap-stage .resource-count span svg{display:block;width:18px;height:18px}
 :root[data-theme=dark] .roadmap-stage .resource-count span{background:#345c47;color:#e3f5e8}
+.academic-reference-body{min-width:0;display:grid;gap:5px}.academic-reference-body p{margin:0;font-size:12px;line-height:1.5;color:#5c7667}:root[data-theme=dark] .academic-reference-body p{color:#bfd7c8}

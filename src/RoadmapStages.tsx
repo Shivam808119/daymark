@@ -342,17 +342,83 @@ const csaProjectOverviews: Record<string, { original: string; description: strin
  'instruction decoder & assembler': {original: 'A tool that translates a simple assembly language into machine code and reveals how instructions are represented.', description: 'A small assembler and decoder for a simple instruction set. It shows the relationship between a readable assembly instruction and its machine-code representation, making the roles of operation codes and operands easier to understand.'},
  'cpu pipeline visualizer': {original: 'An interactive simulation of instructions moving through processor stages, showing pipeline timing and stalls.', description: 'An interactive visualization of several instructions moving through a CPU pipeline over time. It shows the stages occupied in each cycle and where a stall interrupts the flow, so the effect of overlapping instruction execution is visible rather than abstract.'},
 };
+const academicProjectOverviews: Record<string, string> = {
+ 'python problem-solving repository': 'A collection of independently solved Python problems, organized by syllabus topic. It becomes a personal practice portfolio you can revisit to see how your problem-solving and programming skills have grown.',
+ 'object-oriented academic management program': 'A student and course management application that keeps academic records and models the relationships between students and courses. It brings together object-oriented design and reliable handling of stored information.',
+ 'data processing & report generator': 'A program that turns structured data files into useful summaries and reports. It shows how a real application can identify invalid records and present the results in a form people can understand.',
+ 'linear algebra computational notebook': 'An illustrated computational notebook exploring vectors, matrices, linear systems and eigenvalues. It connects the mathematical methods in your book to concrete examples and calculations.',
+ 'mathematical visualization laboratory': 'A visual collection of interactive diagrams for vectors, projections and transformations. It gives you an intuitive view of how linear algebra changes points and shapes.',
+ 'c++ management application': 'A C++ application for managing a collection of records, with an organized object-oriented design and saved data. It demonstrates how a complete program can model real entities and handle invalid input.',
+ 'c++ data structures library': 'A small collection of data structures with examples and comparisons against standard C++ containers. It gives you a practical view of data organization, common operations and their performance.',
+ 'performance comparison': 'A comparison of the same computational task written in Python and C++. The result is a measured report showing differences in runtime and explaining the limits of the comparison.',
+ 'discrete mathematics problem portfolio': 'A collection of worked problems covering proofs, counting, recurrences and graphs. It records both the reasoning and final results, creating a useful reference for later study.',
+ 'graph-based curriculum planner': 'A planner that represents subjects as a graph of prerequisites. It shows valid learning sequences and illustrates how dependency relationships affect the order in which topics can be studied.',
+ 'graph algorithm visualization': 'An interactive view of graph traversal, shortest paths and dependencies. It makes the changing state of each algorithm visible as it explores a graph.',
+ 'probability simulation notebook': 'A notebook of simulations exploring random variables, probability distributions and repeated experiments. It compares observed results with theoretical expectations to make probability concepts concrete.',
+ 'statistical experiment analysis': 'An analysis of a simulated learning or business experiment, presenting its results and uncertainty. It illustrates how evidence can support a conclusion without treating a sample result as certainty.',
+ 'queueing simulation': 'A simulation of requests arriving at a service and waiting for available servers. It reveals how arrival rates and service capacity influence waiting times and utilization.',
+ 'functional programming laboratory': 'A collection of small programs exploring recursion, higher-order functions, data abstraction and streams. Together they demonstrate different ways to express computation and organize behavior.',
+ 'mini javascript interpreter': 'An interpreter for a small subset of JavaScript that evaluates expressions and handles variables and functions. It reveals how a programming language can represent and evaluate the meaning of a program.',
+ 'register machine & compiler': 'An advanced model connecting a simple register machine with a compiler. It makes the relationship between higher-level program expressions and lower-level machine operations visible.',
+ 'project 1 — boolean logic': 'A set of digital logic gates built from a single NAND primitive. The finished circuits demonstrate how fundamental logical operations can be composed into larger hardware components.',
+ 'project 2 — boolean arithmetic': 'A family of simulated arithmetic circuits ending in an arithmetic logic unit. The project connects binary addition and logical operations to the computation performed inside a processor.',
+ 'project 3 — memory': 'A simulated memory hierarchy made from registers and RAM, including a program counter. It shows how a computer stores values and keeps track of the next instruction.',
+ 'project 4 — machine language': 'A set of programs written in the Hack computer’s assembly language. They demonstrate how low-level instructions control memory and perform useful operations on the machine.',
+ 'project 5 — computer architecture': 'A working simulated computer that brings together a CPU, instruction execution and memory. It shows how the separate hardware components cooperate to run machine-language programs.',
+ 'project 6 — assembler': 'An assembler that translates Hack assembly programs into machine code. It illustrates the connection between human-readable instructions, symbols and executable binary instructions.',
+ 'project 7 — vm stack arithmetic': 'The arithmetic and memory-access portion of a virtual-machine translator. It shows how stack-based operations can be expressed as instructions for the underlying machine.',
+ 'project 8 — vm program control': 'A virtual-machine translator with branching, function calls and program control. The finished translator connects high-level control structures to machine-level execution.',
+ 'project 9 — high-level programming': 'A small application written in the Jack language for the computer you are building. It demonstrates how higher-level programs can run on top of the underlying system.',
+ 'project 10 — compiler syntax analysis': 'A syntax analyzer that turns Jack source code into a structured representation of its grammar. It makes tokenization and the structure of a program visible.',
+ 'project 11 — compiler code generation': 'A compiler component that translates Jack programs into virtual-machine instructions. It completes the bridge from high-level source code to the platform’s execution model.',
+ 'project 12 — operating system': 'A collection of operating-system services for the Jack platform. It illustrates the support a high-level program needs from software beneath it, such as memory and basic input or output.',
+};
+const academicOriginals: Record<string, string> = {
+  "basic computer cpu simulation": "Extend your CPUSim implementation of Morris Mano's Basic Computer. Implement registers, memory, instruction decoding, arithmetic operations and the fetch-execute cycle.",
+  "alu & register circuit": "Implement arithmetic logic, registers and control signals using a hardware simulator.",
+  "cache memory simulator": "Optional — Create a Python simulator comparing direct-mapped and set-associative caches using hit rates and miss rates.",
+  "python problem-solving repository": "Solve representative programming problems from every syllabus unit independently.",
+  "object-oriented academic management program": "Build a student and course management application using classes, inheritance, files, validation and exception handling.",
+  "data processing & report generator": "Read CSV and JSON files, validate records, calculate summaries and generate reports with automated tests.",
+  "linear algebra computational notebook": "Implement matrix operations, Gaussian elimination, rank, vector calculations and eigenvalue examples using Python.",
+  "mathematical visualization laboratory": "Optional — Visualize vectors, linear transformations, projections and geometric relationships using interactive diagrams.",
+  "c++ management application": "Build a management program using classes, inheritance, templates, file storage and exception handling.",
+  "c++ data structures library": "Implement selected data structures and compare their performance with standard library containers.",
+  "performance comparison": "Optional — Implement the same numerical or data-processing task in Python and C++. Benchmark and explain the differences.",
+  "discrete mathematics problem portfolio": "Independently solve representative proofs, counting problems, recurrence relations and graph problems.",
+  "graph-based curriculum planner": "Optional — Represent subjects as a dependency graph and determine valid learning sequences using topological sorting.",
+  "graph algorithm visualization": "Optional — Visualize shortest paths, graph traversal and dependency resolution.",
+  "probability simulation notebook": "Simulate random variables, probability distributions and the law of large numbers using Python.",
+  "statistical experiment analysis": "Optional — Analyze a simulated student-learning or business experiment and quantify uncertainty.",
+  "queueing simulation": "Optional — Simulate incoming requests and service times to understand waiting times and server utilization.",
+  "project 1 — boolean logic": "Build elementary logic gates from NAND gates.",
+  "project 2 — boolean arithmetic": "Build adders and an arithmetic logic unit.",
+  "project 3 — memory": "Build registers, RAM and a program counter.",
+  "project 4 — machine language": "Write programs in Hack assembly language.",
+  "project 5 — computer architecture": "Integrate the CPU, memory and instruction execution into a working computer.",
+  "project 6 — assembler": "Build a translator from assembly to machine code.",
+  "project 7 — vm stack arithmetic": "Build a virtual machine translator for stack operations.",
+  "project 8 — vm program control": "Implement functions, branching and program control.",
+  "project 9 — high-level programming": "Build a small application using Jack.",
+  "project 10 — compiler syntax analysis": "Implement tokenization and parsing.",
+  "project 11 — compiler code generation": "Translate Jack programs into virtual machine instructions.",
+  "project 12 — operating system": "Implement selected operating system services.",
+  "functional programming laboratory": "Implement higher-order functions, recursive processes, data abstraction and selected stream exercises.",
+  "mini javascript interpreter": "Build an interpreter for a small JavaScript subset with expression evaluation, variables, environments and functions.",
+  "register machine & compiler": "Advanced Extension — Implement selected register machine and compilation exercises from the textbook."
+};
 function ProjectCard({step,label,goalId,manageOpen,run,allSteps,references,isCsa=false}:{step:GoalStep;label:string;goalId:string;manageOpen:boolean;run:(action:()=>Promise<unknown>)=>Promise<void>;allSteps:GoalStep[];references:{step:GoalStep;label:string}[];isCsa?:boolean}) {
  const [open,setOpen]=useState(false);
- const clean=label.replace(/^\[Project\] /,'').replace(/^\d{3} /,''); const projectName=clean.split(' — ')[0];
+ const clean=label.replace(/^\[Project\] /,'').replace(/^\d{3} /,''); const projectParts=clean.split(' — '); const projectName=/^Project \d+$/i.test(projectParts[0]) && projectParts.length>2 ? projectParts.slice(0,2).join(' — ') : projectParts[0];
  const projectKey=projectName.normalize('NFKC').trim().toLowerCase();
  const fullProject=clean.normalize('NFKC').trim().toLowerCase();
  const matchingKey=Object.keys(projectReferences).filter(key=>fullProject===key || fullProject.startsWith(`${key} — `)).sort((a,b)=>b.length-a.length)[0];
  const specificLinks=projectReferences[matchingKey || projectKey] || [];
  const brief=projectBriefs[matchingKey || projectKey];
- const savedDescription=clean.includes(' — ')?clean.slice(clean.indexOf(' — ')+3):'';
+ const savedDescription=clean.startsWith(`${projectName} — `)?clean.slice(projectName.length+3):'';
  const csaOverview=csaProjectOverviews[projectKey];
- const overview=csaOverview && savedDescription===csaOverview.original ? csaOverview.description : savedDescription || brief?.outcome || 'Add a description when editing this project.';
+ const academicOriginal=academicOriginals[projectKey];
+ const overview=csaOverview && savedDescription===csaOverview.original ? csaOverview.description : isCsa && academicOriginal === savedDescription && academicProjectOverviews[projectKey] ? academicProjectOverviews[projectKey] : savedDescription || brief?.outcome || 'Add a description when editing this project.';
  const links = Array.from(new Map(references.flatMap(({label: ref}) => {
   const text=ref.replace(/^\[Reference\] (?:\d{3} )?/,''); const split=text.lastIndexOf(' — ');
   const candidate=split>=0?text.slice(split+3):text; const suggested=referenceSuggestion(text);
@@ -373,6 +439,16 @@ const csaResourceNotes: Record<string, {name:string; description:string}> = {
  'nvidia-grace-cpu': {name:'NVIDIA Grace CPU',description:'Read a real-world example of CPU and system architecture.'},
  'nvidia-rubin-gpu': {name:'NVIDIA Rubin GPU',description:'Explore how modern accelerator architecture supports AI workloads.'},
 };
+function academicResourceDescription(url: string): string {
+ const host = url.toLowerCase();
+ if (host.includes('docs.python.org')) return 'Learn Python concepts and language features from the official documentation.';
+ if (host.includes('mml-book')) return 'Read the mathematics foundations used in machine learning, with examples and exercises.';
+ if (host.includes('ocw.mit.edu')) return 'Study course notes, lectures and exercises from MIT OpenCourseWare.';
+ if (host.includes('cppreference.com')) return 'Look up C++ language features and standard library behavior.';
+ if (host.includes('nand2tetris')) return 'Explore the course and projects for building a computer system from its foundations.';
+ if (host.includes('sourceacademy') || host.includes('sicp')) return 'Explore the concepts and exercises from Structure and Interpretation of Computer Programs.';
+ return 'Open this reference to explore the concepts and examples for this stage.';
+}
 function CsaResources({references}:{references:{step:GoalStep;label:string}[]}) {
  const seen=new Set<string>();
  const links=references.flatMap(({label})=>{
@@ -419,15 +495,16 @@ export function RoadmapStages({steps, goal, manageOpen, run}:{steps:GoalStep[];g
     const topics=items.filter(i=>!i.label.startsWith('[Reference] ')&&!i.label.startsWith('[Project] '));
     const projects=items.filter(i=>i.label.startsWith('[Project] '));
     const references=items.filter(i=>i.label.startsWith('[Reference] '));
-    const isCsa=goal.title.trim().toLowerCase() === "computer science academic book" && name.trim() === "Computer System Architecture";
+    const isAcademic=goal.title.trim().toLowerCase() === "computer science academic book";
+    const isCsa=isAcademic && name.trim() === "Computer System Architecture";
     return <details className="roadmap-stage" key={name}>
       <summary><span className="roadmap-stage-icon">{String(index+1).padStart(2,'0')}</span><span className="roadmap-stage-title"><strong>{name.replace(/^\d{2} /,'')}</strong><small>{legacy[name] ?? stageDetails(pieces) ?? (pieces.length>1 ? pieces.slice(1).join(' · ') : `${done} of ${trackedItems.length} completed`)}</small></span><span className="roadmap-stage-progress"><b>{progress}%</b><small>{done} / {trackedItems.length} done</small></span><span className="roadmap-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6"/></svg></span></summary>
       <div className="roadmap-stage-body"><div className="roadmap-bar"><i style={{width:`${progress}%`}}/></div><div className="roadmap-columns">
         <div className="roadmap-list"><div className="roadmap-section-title"><h4>Learning targets</h4><span>{topics.length}</span></div>{topics.map(({step,label})=><MilestoneEditor key={step.id} step={step} label={label} display={metadataItem?.step.id===step.id ? pieces[0] : label.replace(/^\d{3} /,'')} manageOpen={manageOpen} run={run} allSteps={steps}/>)}{manageOpen && <form className="project-subtopic-add" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const title=String(new FormData(form).get('title')||'').trim();if(title){void run(()=>saveOwned('goal_steps',{goal_id:goal.id,title:`${name}|${title}`,done:false}));form.reset();}}}><input name="title" aria-label={`Add a learning target to ${name}`} placeholder="New learning target" maxLength={200} required/><button className="chip on">+ Target</button></form>}</div>
-        <div className="roadmap-list roadmap-project-list"><div className="roadmap-section-title"><h4>Projects</h4><span>{projects.length}</span></div>{projects.map(({step,label})=><ProjectCard key={step.id} step={step} label={label} goalId={goal.id} manageOpen={manageOpen} run={run} allSteps={steps} references={references} isCsa={isCsa}/>)}{!projects.length && <p className="roadmap-empty">No projects in this stage yet.</p>}
+        <div className="roadmap-list roadmap-project-list"><div className="roadmap-section-title"><h4>Projects</h4><span>{projects.length}</span></div>{projects.map(({step,label})=><ProjectCard key={step.id} step={step} label={label} goalId={goal.id} manageOpen={manageOpen} run={run} allSteps={steps} references={references} isCsa={isAcademic}/>)}{!projects.length && <p className="roadmap-empty">No projects in this stage yet.</p>}
         {manageOpen && <form className="project-subtopic-add" onSubmit={e=>{e.preventDefault(); const form=e.currentTarget; const title=String(new FormData(form).get('title')||'').trim(); if(title) {void run(()=>saveOwned('goal_steps',{goal_id:goal.id,title:`${name}|[Project] ${title}`,done:false})); form.reset();}}}><input name="title" aria-label={`Add a project to ${name}`} placeholder="New project name" maxLength={200} required/><button className="chip on">+ Project</button></form>}
       {isCsa && <CsaResources references={references}/>}
-      {(!isCsa || manageOpen) && (references.length>0 || manageOpen) && <details className="roadmap-resources"><summary><span className="resource-heading"><strong>Resources &amp; industry references</strong><small>Explore links and inspiration for this stage</small></span><span className="resource-count">{references.length} <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></span></summary><div>{references.map(({step,label})=>{const text=label.replace(/^\[Reference\] (?:\d{3} )?/,''); const split=text.lastIndexOf(' — '); const link=split>=0?text.slice(split+3):(/^https?:\/\//i.test(text)?text:''); const suggested=referenceSuggestion(text);return <div className="roadmap-reference" key={step.id}><span>REFERENCE</span>{/^https?:\/\//i.test(link)?<a href={link} target="_blank" rel="noopener noreferrer">{split>=0?text.slice(0,split):link.replace(/^https?:\/\//i,'').split('/')[0].replace(/^www\./,'')} ↗</a>:<span className="reference-description">{text}{suggested && <a href={suggested[0]} target="_blank" rel="noopener noreferrer">{suggested[1]} ↗</a>}</span>}{manageOpen&&<button type="button" className="chip" onClick={()=>void run(()=>removeOwned('goal_steps',step.id))}>Delete</button>}</div>})}{manageOpen && <form className="reference-add" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const data=new FormData(form);const title=String(data.get("title")||"").trim();const url=String(data.get("url")||"").trim();if(title && /^https?:\/\//i.test(url)){void run(()=>saveOwned("goal_steps",{goal_id:goal.id,title:`${name}|[Reference] ${title} — ${url}`,done:false}));form.reset();}}}><label>Reference name<input name="title" required maxLength={200} placeholder="e.g. GPU architecture" /></label><label>Reference link<input name="url" type="url" required pattern="https?://.*" placeholder="https://" /></label><button className="chip on">+ Add reference</button></form>}</div></details>}</div>
+      {(!isCsa || manageOpen) && (references.length>0 || manageOpen) && <details className="roadmap-resources"><summary><span className="resource-heading"><strong>Resources &amp; industry references</strong><small>Explore links and inspiration for this stage</small></span><span className="resource-count">{references.length} <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></span></summary><div>{references.map(({step,label})=>{const text=label.replace(/^\[Reference\] (?:\d{3} )?/,''); const split=text.lastIndexOf(' — '); const link=split>=0?text.slice(split+3):(/^https?:\/\//i.test(text)?text:''); const suggested=referenceSuggestion(text);return <div className="roadmap-reference" key={step.id}><span>REFERENCE</span>{/^https?:\/\//i.test(link)?<div className="academic-reference-body"><a href={link} target="_blank" rel="noopener noreferrer">{split>=0?text.slice(0,split):link.replace(/^https?:\/\//i,'').split('/')[0].replace(/^www\./,'')} ↗</a>{isAcademic && <p>{academicResourceDescription(link)}</p>}</div>:<span className="reference-description">{text}{suggested && <a href={suggested[0]} target="_blank" rel="noopener noreferrer">{suggested[1]} ↗</a>}</span>}{manageOpen&&<button type="button" className="chip" onClick={()=>void run(()=>removeOwned('goal_steps',step.id))}>Delete</button>}</div>})}{manageOpen && <form className="reference-add" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const data=new FormData(form);const title=String(data.get("title")||"").trim();const url=String(data.get("url")||"").trim();if(title && /^https?:\/\//i.test(url)){void run(()=>saveOwned("goal_steps",{goal_id:goal.id,title:`${name}|[Reference] ${title} — ${url}`,done:false}));form.reset();}}}><label>Reference name<input name="title" required maxLength={200} placeholder="e.g. GPU architecture" /></label><label>Reference link<input name="url" type="url" required pattern="https?://.*" placeholder="https://" /></label><button className="chip on">+ Add reference</button></form>}</div></details>}</div>
       </div></div>
     </details>})}{!steps.length && <p>Add milestones using the pencil to begin tracking your progress.</p>}</div>
  </section>;
