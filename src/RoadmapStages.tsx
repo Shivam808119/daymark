@@ -373,6 +373,29 @@ const academicProjectOverviews: Record<string, string> = {
  'project 11 — compiler code generation': 'A compiler component that translates Jack programs into virtual-machine instructions. It completes the bridge from high-level source code to the platform’s execution model.',
  'project 12 — operating system': 'A collection of operating-system services for the Jack platform. It illustrates the support a high-level program needs from software beneath it, such as memory and basic input or output.',
 };
+const fullStackProjectOverviews: Record<string, string> = {
+ 'professional portfolio website': 'A public portfolio that introduces you, showcases your work and gives visitors a way to get in touch. It is a place to present finished projects clearly on both phones and larger screens.',
+ 'deepwork notes application': 'A notes workspace for organizing ideas by topic and finding them later. It demonstrates how a responsive React application can keep a user’s work available across visits.',
+ 'industry project: daymark frontend dashboard': 'A dashboard prototype for seeing goals, activity and progress together. Its screens give you practice presenting real application data and handling different interface states.',
+ 'rest api service': 'A documented backend service that allows clients to create, read, update and delete records. It demonstrates the contract between an application’s interface and server, including validation and predictable errors.',
+ 'real-time notification system': 'A service that sends account-specific updates to connected users as events happen. It illustrates real-time communication and the role of background processing in a web application.',
+ 'industry project: authenticated ai service backend': 'An authenticated backend connecting a web application with an AI processing service. It demonstrates user permissions, file processing and streamed responses in a multi-service product.',
+ 'student management database': 'A database for students, courses and assessments, modeled using both relational and document approaches. It provides a practical way to compare how related academic records are stored and queried.',
+ 'database performance laboratory': 'A collection of database experiments comparing queries with and without indexes and exploring transactions and caching. The result is a record of measurements and what each design choice changes.',
+ 'industry project: multi-tenant application database': 'A PostgreSQL data model for an application used by multiple organizations. It focuses on keeping each organization’s data separate while supporting secure access and dependable operations.',
+ 'complete mern application': 'A deployed application bringing together a React interface, server and database. Users can sign in and work with their own saved data through a complete workflow.',
+ 'daymark production upgrade': 'A production-minded improvement to Daymark that brings together account security, saved goals, progress views and automated checks. It turns a familiar product into a practical full-stack case study.',
+ 'industry project: commercial saas platform': 'A subscription-style application with account roles, stored files and an end-to-end user workflow. Payment integration is explored in a sandbox, making it a safe prototype of a commercial product.',
+ 'dockerized full-stack application': 'A full-stack application packaged into separate containers for its interface, server and supporting services. It demonstrates how a consistent environment helps the application run across machines.',
+ 'automated deployment pipeline': 'An automated workflow that checks and builds an application before deployment. It demonstrates how repeatable delivery can reduce manual mistakes and make changes easier to review.',
+ 'industry project: reliable cloud application': 'A cloud-hosted application with operational features such as secure configuration, monitoring and recovery. It provides a practical view of what is needed to keep a deployed product dependable.',
+ 'software architecture refactoring': 'A reorganized application with clear module responsibilities and tests around important behavior. It shows how an existing codebase can become easier to understand and maintain.',
+ 'background job processing system': 'A system that processes work outside the main request, with visible job status and handling for failures. It demonstrates queues, retries and safeguards against performing the same work twice.',
+ 'industry project: scalable business processing platform': 'A platform that processes batches of business records asynchronously and reports their results. It explores reliable handling of larger workloads, failures and an audit trail.',
+ 'daymark ai nutrition assistant': 'A nutrition journal assistant that turns meal descriptions into reviewable estimates and stores a user’s entries. It demonstrates structured AI output, validation and private application data.',
+ 'ai document learning assistant': 'A study assistant that answers questions using documents the user is allowed to access. It presents relevant source citations so the user can check where an answer came from.',
+ 'industry project: intelligent ai saas application': 'An AI-assisted product built around a specific education or business problem. It brings together user permissions, structured workflows, evaluation and reliable application behavior.',
+};
 const academicOriginals: Record<string, string> = {
   "basic computer cpu simulation": "Extend your CPUSim implementation of Morris Mano's Basic Computer. Implement registers, memory, instruction decoding, arithmetic operations and the fetch-execute cycle.",
   "alu & register circuit": "Implement arithmetic logic, registers and control signals using a hardware simulator.",
@@ -407,6 +430,29 @@ const academicOriginals: Record<string, string> = {
   "mini javascript interpreter": "Build an interpreter for a small JavaScript subset with expression evaluation, variables, environments and functions.",
   "register machine & compiler": "Advanced Extension — Implement selected register machine and compilation exercises from the textbook."
 };
+const fullStackOriginals: Record<string, string> = {
+  "professional portfolio website": "Build a responsive, accessible portfolio using HTML, CSS and JavaScript.",
+  "deepwork notes application": "Build a React-based notes editor with topic organization, search, routing and autosave.",
+  "industry project: daymark frontend dashboard": "Develop a professional dashboard with goal tracking, charts, interactive components, responsive layouts, loading states and error handling.",
+  "rest api service": "Build a tested backend supporting CRUD operations, validation and API documentation.",
+  "real-time notification system": "Implement notifications, WebSockets, background jobs and user-specific events.",
+  "industry project: authenticated ai service backend": "Build a secure Node.js backend connected to a Python FastAPI service, supporting user authentication, permissions, file processing and streaming responses.",
+  "student management database": "Design and implement relational and document-based schemas for users, courses and assessments.",
+  "database performance laboratory": "Compare indexed and non-indexed queries, experiment with transactions and implement Redis caching.",
+  "industry project: multi-tenant application database": "Develop a PostgreSQL database that isolates organization data, supports secure access, migrations, transactions and tested backups.",
+  "complete mern application": "Build and deploy an application with authentication, frontend, backend, database and user dashboards.",
+  "daymark production upgrade": "Add secure user accounts, persistent goals, progress tracking, notifications, analytics and automated tests.",
+  "industry project: commercial saas platform": "Build a subscription-based application with payments in sandbox mode, role-based permissions, file storage, admin controls and a complete user workflow.",
+  "dockerized full-stack application": "Package the frontend, backend and supporting services into containers.",
+  "automated deployment pipeline": "Configure GitHub Actions to run tests, build the application and deploy it securely.",
+  "industry project: reliable cloud application": "Deploy a real application with HTTPS, managed secrets, automated deployment, monitoring, backups, failure recovery and cost limits.",
+  "software architecture refactoring": "Refactor an existing application into maintainable modules with documented responsibilities and tests.",
+  "background job processing system": "Implement queues, retries, caching, duplicate-job protection and monitoring.",
+  "industry project: scalable business processing platform": "Design and implement a system that processes large batches of records asynchronously, handles failures and provides reliable results and audit logs.",
+  "daymark ai nutrition assistant": "Use structured AI responses to estimate nutrition, validate output and store meal records securely.",
+  "ai document learning assistant": "Build an application that answers questions about authorized study documents, retrieves relevant text and provides source citations.",
+  "industry project: intelligent ai saas application": "Develop an application that solves a validated education or business problem using AI, structured workflows, user permissions, evaluation, reliable calculations and production deployment."
+};
 function ProjectCard({step,label,goalId,manageOpen,run,allSteps,references,isCsa=false}:{step:GoalStep;label:string;goalId:string;manageOpen:boolean;run:(action:()=>Promise<unknown>)=>Promise<void>;allSteps:GoalStep[];references:{step:GoalStep;label:string}[];isCsa?:boolean}) {
  const [open,setOpen]=useState(false);
  const clean=label.replace(/^\[Project\] /,'').replace(/^\d{3} /,''); const projectParts=clean.split(' — '); const projectName=/^Project \d+$/i.test(projectParts[0]) && projectParts.length>2 ? projectParts.slice(0,2).join(' — ') : projectParts[0];
@@ -418,7 +464,7 @@ function ProjectCard({step,label,goalId,manageOpen,run,allSteps,references,isCsa
  const savedDescription=clean.startsWith(`${projectName} — `)?clean.slice(projectName.length+3):'';
  const csaOverview=csaProjectOverviews[projectKey];
  const academicOriginal=academicOriginals[projectKey];
- const overview=csaOverview && savedDescription===csaOverview.original ? csaOverview.description : isCsa && academicOriginal === savedDescription && academicProjectOverviews[projectKey] ? academicProjectOverviews[projectKey] : savedDescription || brief?.outcome || 'Add a description when editing this project.';
+ const overview=csaOverview && savedDescription===csaOverview.original ? csaOverview.description : isCsa && academicOriginal === savedDescription && academicProjectOverviews[projectKey] ? academicProjectOverviews[projectKey] : isCsa && fullStackOriginals[projectKey] === savedDescription && fullStackProjectOverviews[projectKey] ? fullStackProjectOverviews[projectKey] : savedDescription || brief?.outcome || 'Add a description when editing this project.';
  const links = Array.from(new Map(references.flatMap(({label: ref}) => {
   const text=ref.replace(/^\[Reference\] (?:\d{3} )?/,''); const split=text.lastIndexOf(' — ');
   const candidate=split>=0?text.slice(split+3):text; const suggested=referenceSuggestion(text);
@@ -441,6 +487,28 @@ const csaResourceNotes: Record<string, {name:string; description:string}> = {
 };
 function academicResourceDescription(url: string): string {
  const host = url.toLowerCase();
+ if (host.includes('developer.mozilla.org')) return 'Learn web fundamentals, browser APIs and accessible frontend practices.';
+ if (host.includes('react.dev')) return 'Learn React components, state and application patterns from the official guide.';
+ if (host.includes('nextjs.org')) return 'Explore routing, rendering and full-stack features in Next.js.';
+ if (host.includes('typescriptlang.org')) return 'Learn how TypeScript adds types to JavaScript projects.';
+ if (host.includes('nodejs.org')) return 'Study the Node.js runtime and its server-side APIs.';
+ if (host.includes('expressjs.com')) return 'Learn how to create HTTP servers and APIs with Express.';
+ if (host.includes('fastapi.tiangolo.com')) return 'Learn to build and document Python APIs with FastAPI.';
+ if (host.includes('socket.io')) return 'Explore real-time communication between clients and servers.';
+ if (host.includes('postgresql.org')) return 'Consult the official PostgreSQL guide for SQL and database administration.';
+ if (host.includes('mongodb.com')) return 'Learn document database modeling and MongoDB queries.';
+ if (host.includes('mongoosejs.com')) return 'Explore models and validation for MongoDB applications.';
+ if (host.includes('prisma.io')) return 'Learn schema modeling, migrations and database access with Prisma.';
+ if (host.includes('redis.io')) return 'Explore Redis data structures and their uses in caching and queues.';
+ if (host.includes('supabase.com')) return 'Learn Supabase database, authentication and storage features.';
+ if (host.includes('owasp.org')) return 'Learn common application security risks and ways to address them.';
+ if (host.includes('playwright.dev')) return 'Learn to test application behavior in real browsers.';
+ if (host.includes('docker.com')) return 'Learn how containers package and run applications consistently.';
+ if (host.includes('docs.github.com/en/actions')) return 'Learn how GitHub Actions automates builds, tests and deployments.';
+ if (host.includes('kubernetes.io')) return 'Explore deployment and management of containerized applications.';
+ if (host.includes('rabbitmq.com')) return 'Learn messaging patterns and background task processing.';
+ if (host.includes('ai.google.dev')) return 'Learn how to integrate the Gemini API and its supported features.';
+ if (host.includes('huggingface.co')) return 'Study machine-learning and AI concepts through guided courses.';
  if (host.includes('docs.python.org/3/library')) return 'Find the built-in Python modules available for files, data and everyday programming tasks.';
  if (host.includes('docs.python.org')) return 'Learn Python concepts and language features from the official documentation.';
  if (host.includes('mml-book')) return 'Read the mathematics foundations used in machine learning, with examples and exercises.';
@@ -523,14 +591,16 @@ export function RoadmapStages({steps, goal, manageOpen, run}:{steps:GoalStep[];g
     const references=items.filter(i=>i.label.startsWith('[Reference] '));
     const isAcademic=goal.title.trim().toLowerCase() === "computer science academic book";
     const isCsa=isAcademic && name.trim() === "Computer System Architecture";
+    const isFullStack=goal.title.trim().toLowerCase() === "full stack developer";
+    const isGuided=isAcademic || isFullStack;
     return <details className="roadmap-stage" key={name}>
       <summary><span className="roadmap-stage-icon">{String(index+1).padStart(2,'0')}</span><span className="roadmap-stage-title"><strong>{name.replace(/^\d{2} /,'')}</strong><small>{legacy[name] ?? stageDetails(pieces) ?? (pieces.length>1 ? pieces.slice(1).join(' · ') : `${done} of ${trackedItems.length} completed`)}</small></span><span className="roadmap-stage-progress"><b>{progress}%</b><small>{done} / {trackedItems.length} done</small></span><span className="roadmap-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6"/></svg></span></summary>
       <div className="roadmap-stage-body"><div className="roadmap-bar"><i style={{width:`${progress}%`}}/></div><div className="roadmap-columns">
         <div className="roadmap-list"><div className="roadmap-section-title"><h4>Learning targets</h4><span>{topics.length}</span></div>{topics.map(({step,label})=><MilestoneEditor key={step.id} step={step} label={label} display={metadataItem?.step.id===step.id ? pieces[0] : label.replace(/^\d{3} /,'')} manageOpen={manageOpen} run={run} allSteps={steps}/>)}{manageOpen && <form className="project-subtopic-add" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const title=String(new FormData(form).get('title')||'').trim();if(title){void run(()=>saveOwned('goal_steps',{goal_id:goal.id,title:`${name}|${title}`,done:false}));form.reset();}}}><input name="title" aria-label={`Add a learning target to ${name}`} placeholder="New learning target" maxLength={200} required/><button className="chip on">+ Target</button></form>}</div>
-        <div className="roadmap-list roadmap-project-list"><div className="roadmap-section-title"><h4>Projects</h4><span>{projects.length}</span></div>{projects.map(({step,label})=><ProjectCard key={step.id} step={step} label={label} goalId={goal.id} manageOpen={manageOpen} run={run} allSteps={steps} references={references} isCsa={isAcademic}/>)}{!projects.length && <p className="roadmap-empty">No projects in this stage yet.</p>}
+        <div className="roadmap-list roadmap-project-list"><div className="roadmap-section-title"><h4>Projects</h4><span>{projects.length}</span></div>{projects.map(({step,label})=><ProjectCard key={step.id} step={step} label={label} goalId={goal.id} manageOpen={manageOpen} run={run} allSteps={steps} references={references} isCsa={isGuided}/>)}{!projects.length && <p className="roadmap-empty">No projects in this stage yet.</p>}
         {manageOpen && <form className="project-subtopic-add" onSubmit={e=>{e.preventDefault(); const form=e.currentTarget; const title=String(new FormData(form).get('title')||'').trim(); if(title) {void run(()=>saveOwned('goal_steps',{goal_id:goal.id,title:`${name}|[Project] ${title}`,done:false})); form.reset();}}}><input name="title" aria-label={`Add a project to ${name}`} placeholder="New project name" maxLength={200} required/><button className="chip on">+ Project</button></form>}
       {isCsa && <CsaResources references={references}/>}
-      {(!isCsa || manageOpen) && (references.length>0 || manageOpen) && <details className="roadmap-resources"><summary><span className="resource-heading"><strong>Resources &amp; industry references</strong><small>Explore links and inspiration for this stage</small></span><span className="resource-count">{references.length} <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></span></summary><div>{references.map(({step,label})=>{const text=label.replace(/^\[Reference\] (?:\d{3} )?/,''); const split=text.lastIndexOf(' — '); const link=split>=0?text.slice(split+3):(/^https?:\/\//i.test(text)?text:''); const suggested=referenceSuggestion(text);return <div className="roadmap-reference" key={step.id}><span>REFERENCE</span>{/^https?:\/\//i.test(link)?<div className="academic-reference-body"><a href={link} target="_blank" rel="noopener noreferrer">{isAcademic ? compactResourceName(text,link,split) : split>=0?text.slice(0,split):link.replace(/^https?:\/\//i,'').split('/')[0].replace(/^www\./,'')} ↗</a>{isAcademic && <p>{academicResourceDescription(link)}</p>}</div>:<span className="reference-description">{text}{suggested && <a href={suggested[0]} target="_blank" rel="noopener noreferrer">{suggested[1]} ↗</a>}</span>}{manageOpen&&<button type="button" className="chip" onClick={()=>void run(()=>removeOwned('goal_steps',step.id))}>Delete</button>}</div>})}{manageOpen && <form className="reference-add" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const data=new FormData(form);const title=String(data.get("title")||"").trim();const url=String(data.get("url")||"").trim();if(title && /^https?:\/\//i.test(url)){void run(()=>saveOwned("goal_steps",{goal_id:goal.id,title:`${name}|[Reference] ${title} — ${url}`,done:false}));form.reset();}}}><label>Reference name<input name="title" required maxLength={200} placeholder="e.g. GPU architecture" /></label><label>Reference link<input name="url" type="url" required pattern="https?://.*" placeholder="https://" /></label><button className="chip on">+ Add reference</button></form>}</div></details>}</div>
+      {(!isCsa || manageOpen) && (references.length>0 || manageOpen) && <details className="roadmap-resources"><summary><span className="resource-heading"><strong>Resources &amp; industry references</strong><small>Explore links and inspiration for this stage</small></span><span className="resource-count">{references.length} <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></span></summary><div>{references.map(({step,label})=>{const text=label.replace(/^\[Reference\] (?:\d{3} )?/,''); const split=text.lastIndexOf(' — '); const link=split>=0?text.slice(split+3):(/^https?:\/\//i.test(text)?text:''); const suggested=referenceSuggestion(text);return <div className="roadmap-reference" key={step.id}><span>REFERENCE</span>{/^https?:\/\//i.test(link)?<div className="academic-reference-body"><a href={link} target="_blank" rel="noopener noreferrer">{isGuided ? compactResourceName(text,link,split) : split>=0?text.slice(0,split):link.replace(/^https?:\/\//i,'').split('/')[0].replace(/^www\./,'')} ↗</a>{isGuided && <p>{academicResourceDescription(link)}</p>}</div>:<span className="reference-description">{text}{suggested && <a href={suggested[0]} target="_blank" rel="noopener noreferrer">{suggested[1]} ↗</a>}</span>}{manageOpen&&<button type="button" className="chip" onClick={()=>void run(()=>removeOwned('goal_steps',step.id))}>Delete</button>}</div>})}{manageOpen && <form className="reference-add" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const data=new FormData(form);const title=String(data.get("title")||"").trim();const url=String(data.get("url")||"").trim();if(title && /^https?:\/\//i.test(url)){void run(()=>saveOwned("goal_steps",{goal_id:goal.id,title:`${name}|[Reference] ${title} — ${url}`,done:false}));form.reset();}}}><label>Reference name<input name="title" required maxLength={200} placeholder="e.g. GPU architecture" /></label><label>Reference link<input name="url" type="url" required pattern="https?://.*" placeholder="https://" /></label><button className="chip on">+ Add reference</button></form>}</div></details>}</div>
       </div></div>
     </details>})}{!steps.length && <p>Add milestones using the pencil to begin tracking your progress.</p>}</div>
  </section>;
