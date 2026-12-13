@@ -1,6 +1,7 @@
 import { updateOwned, removeOwned, saveOwned, listOwned } from './lib/api';
 import { ProjectSubtopics, projectTag } from './ProjectSubtopics';
 import { projectReferences } from './projectReferences';
+import { projectBriefs } from './projectBriefs';
 import { dedupeGoalSteps, matchingGoalSteps } from './lib/goalSteps';
 import { useEffect, useState } from 'react';
 import type { Goal, GoalStep } from './lib/types';
@@ -340,6 +341,7 @@ function ProjectCard({step,label,goalId,manageOpen,run,allSteps,references}:{ste
  const fullProject=clean.normalize('NFKC').trim().toLowerCase();
  const matchingKey=Object.keys(projectReferences).filter(key=>fullProject===key || fullProject.startsWith(`${key} — `)).sort((a,b)=>b.length-a.length)[0];
  const specificLinks=projectReferences[matchingKey || projectKey] || [];
+ const brief=projectBriefs[matchingKey || projectKey];
  const links = Array.from(new Map(references.flatMap(({label: ref}) => {
   const text=ref.replace(/^\[Reference\] (?:\d{3} )?/,''); const split=text.lastIndexOf(' — ');
   const candidate=split>=0?text.slice(split+3):text; const suggested=referenceSuggestion(text);
@@ -348,7 +350,7 @@ function ProjectCard({step,label,goalId,manageOpen,run,allSteps,references}:{ste
   const name=/^https?:\/\//i.test(label)?new URL(url).hostname.replace(/^www\./,''):label;
   return [[url,{name,url}] as const];
  })).values());
- return <details className="roadmap-project" onToggle={e=>setOpen(e.currentTarget.open)}><summary><span className="project-icon">◇</span><span><strong>{projectName}</strong><small>{clean.includes(' — ')?clean.slice(clean.indexOf(' — ')+3):'Open to see project details'}</small></span><span className="project-expand" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>{open && <div className="roadmap-project-content"><MilestoneEditor step={step} label={label} display={clean} manageOpen={manageOpen} run={run} allSteps={allSteps}/><ProjectSubtopics goalId={goalId} projectId={step.id} projectTitle={projectName} manageOpen={manageOpen}/>{specificLinks.length>0 && <div className="project-resource-list project-specific-resources"><strong>Selected for this project</strong><p>Start with these resources for the skills this project uses.</p><div>{specificLinks.map(link=><a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.name} ↗</a>)}</div></div>}{links.length>0 && <div className="project-resource-list"><strong>Resources for this stage</strong><p>Use these references while building this project.</p><div>{links.map(link=><a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.name} ↗</a>)}</div></div>}</div>}</details>;
+ return <details className="roadmap-project" onToggle={e=>setOpen(e.currentTarget.open)}><summary><span className="project-icon">◇</span><span><strong>{projectName}</strong><small>{clean.includes(' — ')?clean.slice(clean.indexOf(' — ')+3):'Open to see project details'}</small></span><span className="project-expand" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>{open && <div className="roadmap-project-content"><MilestoneEditor step={step} label={label} display={clean} manageOpen={manageOpen} run={run} allSteps={allSteps}/>{brief && <section className="project-resource-list project-brief"><strong>What you will build</strong><p>{brief.outcome}</p><ol>{brief.steps.map(item=><li key={item}>{item}</li>)}</ol></section>}<ProjectSubtopics goalId={goalId} projectId={step.id} projectTitle={projectName} manageOpen={manageOpen}/>{specificLinks.length>0 && <div className="project-resource-list project-specific-resources"><strong>Selected for this project</strong><p>Start with these resources for the skills this project uses.</p><div>{specificLinks.map(link=><a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.name} ↗</a>)}</div></div>}{links.length>0 && <div className="project-resource-list"><strong>Resources for this stage</strong><p>Use these references while building this project.</p><div>{links.map(link=><a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.name} ↗</a>)}</div></div>}</div>}</details>;
 }
 export function RoadmapStages({steps, goal, manageOpen, run}:{steps:GoalStep[];goal:Goal & {notes?:string|null};manageOpen:boolean;run:(action:()=>Promise<unknown>)=>Promise<void>}) {
  const groups = new Map<string, {step:GoalStep; label:string}[]>();
