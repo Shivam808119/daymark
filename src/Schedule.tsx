@@ -309,13 +309,6 @@ export function Schedule({ date, isPersonalAccount }: { date: string; isPersonal
   }
 
   return <section className="schedule-page">
-    <div className="schedule-toolbar panel">
-      <div><p className="kicker">YOUR DAY, YOUR PACE</p><h2>Make a little space for what matters.</h2><p className="schedule-help">Choose your day, set a few priorities, and adjust as life happens.</p></div>
-      <div className="schedule-switch" role="group" aria-label="Choose schedule type">
-        <button className={record.mode === 'home' ? 'active' : ''} onClick={() => { if (record.mode !== 'home') void persist({ ...record, mode: 'home', completed: [], day_blocks: null }); }}>⌂ Home day</button>
-        <button className={record.mode === 'college' ? 'active' : ''} onClick={() => { if (record.mode !== 'college') void persist({ ...record, mode: 'college', completed: [], day_blocks: null }); }}>▤ College day</button>
-      </div>
-    </div>
     <div className="daily-workspace"><article className="panel focus-plan">
       <div className="focus-plan-head"><div><p className="kicker">02 · CHOOSE YOUR FOCUS</p><h2>Three things that matter.</h2><p>Choose up to three meaningful priorities. Progress counts, even if your day changes.</p></div><span>{record.targets.filter(t => t.done).length} / {record.targets.length} done</span></div>
       {isPersonalAccount && record.targets.length < 3 && suggestions.length > 0 && <div className="daily-suggestions"><strong>DAILY PRACTICE</strong><p>Pick what fits today. Your checked and unchecked priorities appear in Review.</p>{suggestions.map(title => <button type="button" className="chip" key={title} disabled={record.targets.length >= 3 || record.targets.some(t => t.title.toLowerCase() === title.toLowerCase())} onClick={() => void persist({ ...record, targets: [...record.targets, { title, done: false }] })}>+ {title}</button>)}</div>}
