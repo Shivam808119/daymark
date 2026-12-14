@@ -161,10 +161,14 @@ function Today({ startDate, onGo, userName, isPersonalAccount }: { startDate: st
     <div className="streak-card"><span className="streak-flame" aria-hidden="true">✦</span><div><small>YOUR CONSISTENCY</small><strong>{streak} <span>day{streak === 1 ? '' : 's'} in a row</span></strong><p>{streak ? 'Keep showing up for yourself.' : 'Make today the start of something great.'}</p></div><span className="streak-end">ONE DAY AT A TIME ↗</span></div>
     {isPersonalAccount && <section className="year-path countdown-card" aria-label="Your 2027 focus"><div className="countdown-number"><strong>{daysRemaining < 0 ? '✓' : daysRemaining}</strong><span>{daysRemaining < 0 ? 'MILESTONE PASSED' : `${daysRemaining === 1 ? 'DAY' : 'DAYS'} LEFT`}</span></div><div className="countdown-content"><p className="kicker">YOUR JOURNEY · 31 DECEMBER 2027</p><h2>{daysRemaining < 0 ? 'Your next chapter starts here.' : daysRemaining === 0 ? 'Today is your milestone.' : 'Make today count.'}</h2><p>Choose one meaningful step. Study, build, connect and make room to rest.</p><div className="journey-progress"><div className="journey-stats"><span>{journeyDays} days planned</span><span>{today < '2026-12-12' ? 'Not started' : `Day ${Math.min(elapsedDays + 1, journeyDays)} of ${journeyDays}`}</span><span>{today > '2027-12-31' ? journeyDays : elapsedDays} days passed</span></div><div className="journey-track" role="progressbar" aria-label="Time elapsed in your journey" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(journeyProgress)}><span style={{width: `${journeyProgress}%`}} /></div><div className="journey-dates"><span>12 DEC 2026</span><span>TODAY · {shortDate(today)}</span><span>31 DEC 2027</span></div></div><button className="countdown-link" type="button" onClick={() => onGo('goals')}>See my goals <span aria-hidden="true">↗</span></button></div></section>}
     <div className="strip">{week.map(d => <button key={d} className={`day ${d === date ? 'on' : ''}`} onClick={() => setDate(d)}><small>{parse(d).toLocaleDateString(undefined, { weekday: 'short' })}</small><b>{parse(d).getDate()}</b>{activity.has(d) && <i aria-label="Activity recorded"/>}</button>)}</div>
-    {(date < today || (isPersonalAccount && date < '2026-12-09')) && <p>This day is read-only. Your new journey starts on 9 December.</p>}
+    {date < today && <p>{date === shift(today, -1) ? 'You can edit yesterday’s journal. The rest of this day is read-only.' : 'This day is read-only. You can edit your journal for yesterday and today.'}</p>}
     <fieldset disabled={date < today || (isPersonalAccount && date < '2026-12-09')} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
     <Schedule date={date} isPersonalAccount={isPersonalAccount}/>
+    </fieldset>
+    <fieldset disabled={date < shift(today, -1) || (isPersonalAccount && date < '2026-12-09')} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
     <DailyReflection date={date} onSaved={() => undefined}/>
+    </fieldset>
+    <fieldset disabled={date < today || (isPersonalAccount && date < '2026-12-09')} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
     <NutritionDaily date={date}/>
     </fieldset>
     <ReadingShelf/>
@@ -261,32 +265,30 @@ function ReadingShelf() {
 function DailyReflection({ date, onSaved }: { date: string; onSaved: () => void }) {
   const [form, setForm] = useState({ target: '', done: '', learned: '', next: '' });
   const [message, setMessage] = useState('');
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     let valid = true;
     setForm({ target: '', done: '', learned: '', next: '' });
     setMessage('');
+    setLoaded(false);
     void getReflection(date).then((r: Reflection | null) => {
       if (valid && r) {
-        const savedTarget = r.daily_target ?? '';
-        const marker = '\n\nOther plans:\n';
-        const custom = savedTarget.startsWith('Top goals:\n') ? (savedTarget.includes(marker) ? savedTarget.split(marker).slice(1).join(marker) : '') : savedTarget;
-        const savedDone = r.completed ?? '';
-        const doneMarker = '\n\nOther accomplishments:\n';
-        const customDone = savedDone.startsWith('Checked goals:\n') ? (savedDone.includes(doneMarker) ? savedDone.split(doneMarker).slice(1).join(doneMarker) : '') : savedDone;
-        setForm({ target: custom, done: customDone, learned: r.learned ?? '', next: r.improve_tomorrow ?? '' });
+        setForm({ target: r.daily_target ?? '', done: r.completed ?? '', learned: r.learned ?? '', next: r.improve_tomorrow ?? '' });
       }
-    }).catch(() => undefined);
+      if (valid) setLoaded(true);
+    }).catch(() => { if (valid) setMessage('Could not load this journal. Please try again.'); });
     return () => { valid = false; };
   }, [date]);
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (date < shift(isoToday(), -1)) { setMessage('Only today and yesterday can be edited.'); return; }
     try { await saveReflection({ entry_date: date, daily_target: form.target, completed: form.done, learned: form.learned, improve_tomorrow: form.next }); setMessage('Reflection saved ✓'); window.dispatchEvent(new Event('daymark-schedule-changed')); onSaved(); }
     catch (err) { setMessage(failure(err)); }
   }
   return <form className="panel diary-panel" onSubmit={save}>
     <div className="diary-heading"><div><p className="kicker">YOUR DAILY JOURNAL · {shortDate(date)}</p><h2>A little space for you.</h2><p>Write honestly. Your thoughts, small wins and lessons all belong here.</p></div><span aria-hidden="true">✳</span></div>
-    <label className="diary-main">Dear diary <span>How are you feeling? What stayed with you today?</span><textarea rows={7} value={form.learned} onChange={e => setForm(p => ({ ...p, learned: e.target.value }))} placeholder="Start anywhere. This space is yours…"/></label>
-    <div className="reflection-bottom"><button className="btn">Save journal</button><span className="ok" role="status">{message}</span></div>
+    <label className="diary-main">Dear diary <span>How are you feeling? What stayed with you today?</span><textarea rows={7} disabled={!loaded} value={form.learned} onChange={e => setForm(p => ({ ...p, learned: e.target.value }))} placeholder="Start anywhere. This space is yours…"/></label>
+    <div className="reflection-bottom"><button className="btn" disabled={!loaded}>Save journal</button><span className="ok" role="status">{message}</span></div>
   </form>;
 }
 
