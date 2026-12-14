@@ -2,7 +2,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { listOwned, saveOwned } from './lib/api';
 import { notify } from './lib/notify';
 import { isoToday } from './lib/planning';
-import { failure, store } from './util';
+import { failure, shift, store } from './util';
 
 export type Mode = 'home' | 'college';
 export type Block = { id: string; time: string; starts: string; ends?: string; title: string; kind?: 'study' | 'break' | 'stack' };
@@ -226,6 +226,7 @@ export function Schedule({ date, isPersonalAccount }: { date: string; isPersonal
   const completed = blocks.filter(b => record.completed.includes(b.id)).length;
   const progress = blocks.length ? Math.round(100 * completed / blocks.length) : 0;
   const remaining = useMemo(() => blocks.find(b => !record.completed.includes(b.id)), [blocks, record.completed]);
+  const isPastDay = date < isoToday();
 
 
   useEffect(() => {
@@ -234,6 +235,7 @@ export function Schedule({ date, isPersonalAccount }: { date: string; isPersonal
     return () => { alive = false; };
   }, []);
   async function saveTemplate(mode: Mode, nextBlocks: Block[]) {
+    if (date < isoToday()) { setMessage('Changes to a past day can only apply to that day.'); return; }
     const hidden = templates[mode].filter(b => b.kind !== 'study' && b.kind !== 'stack');
     const next = { ...templates, [mode]: validBlocks([...hidden, ...nextBlocks]) };
     setTemplates(next);
@@ -264,9 +266,10 @@ export function Schedule({ date, isPersonalAccount }: { date: string; isPersonal
     e.preventDefault();
     if (!draftBlock.title.trim() || draftBlock.ends <= draftBlock.starts) { setMessage('Add a title and make the finish time later than the start time.'); return; }
     const newBlock: Block = { id: editBlockId ?? crypto.randomUUID(), starts: draftBlock.starts, ends: draftBlock.ends, time: `${formatTime(draftBlock.starts)} – ${formatTime(draftBlock.ends)}`, title: draftBlock.title.trim(), ...(draftBlock.kind ? { kind: draftBlock.kind as Block['kind'] } : {}) };
-    const source = editScope === 'day' ? blocks : validBlocks(templates[record.mode]).filter(b => b.kind === 'study' || b.kind === 'stack');
+    const scope = date < isoToday() ? 'day' : editScope;
+    const source = scope === 'day' ? blocks : validBlocks(templates[record.mode]).filter(b => b.kind === 'study' || b.kind === 'stack');
     const other = source.filter(b => b.id !== editBlockId);
-    if (editScope === 'day') void persist({ ...record, day_blocks: validBlocks([...other, newBlock]) });
+    if (scope === 'day') void persist({ ...record, day_blocks: validBlocks([...other, newBlock]) });
     else void saveTemplate(record.mode, [...other, newBlock]);
     setEditingRoutine(false); setEditBlockId(null); setMessage('');
   }
@@ -282,9 +285,10 @@ export function Schedule({ date, isPersonalAccount }: { date: string; isPersonal
       setSyncReady(true);
     } catch { setSyncReady(false); setMessage('Schedule is saved on this device. Run the new Supabase SQL migration to sync between devices.'); }
   }, []);
-  useEffect(() => { void load(date); }, [date, load]);
+  useEffect(() => { setEditingRoutine(false); setEditScope('day'); setEditBlockId(null); void load(date); }, [date, load]);
 
   async function persist(next: DayRecord) {
+    if (next.entry_date !== date || next.entry_date < shift(isoToday(), -1)) { setMessage('Only today and yesterday can be changed.'); return; }
     setRecord(next);
     saveCache(next);
     if (!syncReady) return;
@@ -322,7 +326,7 @@ export function Schedule({ date, isPersonalAccount }: { date: string; isPersonal
     <div className="routine-manage-bar"><div><b>My routine</b><p>Adjust a session for this date, or change your recurring routine.</p></div><button className="chip on" onClick={() => { setEditingRoutine(v => !v); setEditBlockId(null); setEditScope('day'); }}>{editingRoutine ? 'Close editor' : '✎ Edit timetable'}</button></div>
     {editingRoutine && <section className="panel routine-editor">
       <div className="schedule-section-heading"><h2>{editBlockId ? 'Edit this activity' : 'Add an activity'}</h2><span>{record.mode === 'home' ? 'Home day' : 'College day'}</span></div>
-      <label className="routine-scope"><span>APPLY CHANGES TO</span><select value={editScope} onChange={e => { setEditScope(e.target.value as 'day' | 'routine'); setEditBlockId(null); }}><option value="day">This day only</option><option value="routine">Every {record.mode} day</option></select></label>
+      <label className="routine-scope"><span>APPLY CHANGES TO</span><select value={isPastDay ? 'day' : editScope} onChange={e => { setEditScope(e.target.value as 'day' | 'routine'); setEditBlockId(null); }}><option value="day">This day only</option>{!isPastDay && <option value="routine">Every {record.mode} day</option>}</select></label>
       <form className="routine-edit-form" onSubmit={commitBlock}>
         <label>Activity title<input value={draftBlock.title} onChange={e => setDraftBlock(v => ({ ...v, title: e.target.value }))} placeholder="e.g. Study Python or morning workout" required maxLength={150}/></label>
         <label>Starts at<input type="time" required value={draftBlock.starts} onChange={e => setDraftBlock(v => ({ ...v, starts: e.target.value }))}/></label>
@@ -331,7 +335,7 @@ export function Schedule({ date, isPersonalAccount }: { date: string; isPersonal
         <button className="btn">{editBlockId ? 'Save changes' : '+ Add activity'}</button>
         {editBlockId && <button type="button" className="chip" onClick={() => startEditing()}>Cancel edit</button>}
       </form>
-      <p className="schedule-help">{editScope === 'day' ? 'Changes affect only the selected date.' : 'Changes affect your recurring routine on days without a custom timetable.'}</p>
+      <p className="schedule-help">{isPastDay || editScope === 'day' ? 'Changes affect only the selected date.' : 'Changes affect your recurring routine on days without a custom timetable.'}</p>
     </section>}
     <div className="schedule-summary">
       <article className="stat"><b>{progress}%</b><span>Schedule complete</span></article>
@@ -341,11 +345,11 @@ export function Schedule({ date, isPersonalAccount }: { date: string; isPersonal
     <div className="progress"><i style={{ width: `${progress}%` }} /></div>
     <div className="schedule-columns">
       <article className="panel schedule-list"><div className="schedule-section-heading"><h2>{record.mode === 'home' ? 'Your home-day routine' : 'Your college-day routine'}</h2><span>{!blocks.length ? 'Create your own timetable below' : remaining ? `Next to check: ${remaining.title}` : 'Everything completed!'}</span></div>
-        {!blocks.length && <div className="routine-empty"><span>✦</span><h3>Your day, your rhythm.</h3><p>You haven't created a {record.mode} routine yet. Add your first activity, choose a time, and Daymark will build your timetable.</p><button className="btn" onClick={() => startEditing()}>+ Create my timetable</button>{record.mode === 'home' && <button className="chip" onClick={restoreStudyRoutine}>Restore previous study routine</button>}</div>}
+        {!blocks.length && <div className="routine-empty"><span>✦</span><h3>Your day, your rhythm.</h3><p>You haven't created a {record.mode} routine yet. Add your first activity, choose a time, and Daymark will build your timetable.</p><button className="btn" onClick={() => startEditing()}>+ Create my timetable</button>{record.mode === 'home' && !isPastDay && <button className="chip" onClick={restoreStudyRoutine}>Restore previous study routine</button>}</div>}
         {blocks.map((b, i) => <div key={b.id} className="routine-block-line"><label className={`schedule-block ${b.id} ${record.completed.includes(b.id) ? 'finished' : ''} ${b.kind || ''}`}>
           <input type="checkbox" checked={record.completed.includes(b.id)} onChange={e => toggleBlock(b, e.target.checked)} />
           <span className="schedule-time">{displayTime(b)}</span><span className="schedule-name">{b.title}</span>
-        </label>{editingRoutine && <div className="routine-row-actions"><button className="chip" onClick={() => startEditing(b, i)}>Edit</button><button className="chip danger-chip" onClick={() => { if (window.confirm(`Delete “${b.title}” ${editScope === 'day' ? 'for this day only' : 'from your recurring routine'}?`)) { if (editScope === 'day') void persist({ ...record, day_blocks: blocks.filter(x => x.id !== b.id), completed: record.completed.filter(id => id !== b.id) }); else void saveTemplate(record.mode, templates[record.mode].filter(x => x.id !== b.id)); } }}>Delete</button></div>}</div>)}
+        </label>{editingRoutine && <div className="routine-row-actions"><button className="chip" onClick={() => startEditing(b, i)}>Edit</button><button className="chip danger-chip" onClick={() => { const scope = date < isoToday() ? 'day' : editScope; if (window.confirm(`Delete “${b.title}” ${scope === 'day' ? 'for this day only' : 'from your recurring routine'}?`)) { if (scope === 'day') void persist({ ...record, day_blocks: blocks.filter(x => x.id !== b.id), completed: record.completed.filter(id => id !== b.id) }); else void saveTemplate(record.mode, templates[record.mode].filter(x => x.id !== b.id)); } }}>Delete</button></div>}</div>)}
       </article>
     </div>
     </section></div>
