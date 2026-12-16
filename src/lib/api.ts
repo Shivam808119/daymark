@@ -1,4 +1,5 @@
 import { friendly, notify } from './notify';
+import { unrelatedPlanningIds } from './resetPlanning';
 import { supabase } from './supabase';
 import type { Goal, Reflection, Task } from './types';
 
@@ -113,7 +114,7 @@ export async function clearDayHistory() {
 }
 
 /** Permanently clears only the currently signed-in account's Daymark data. */
-export async function clearMyData() {
+export async function clearMyData(keepGoals = false) {
   const uid = await userId();
   // Storage is separate from database rows. Traverse the user's folder, including dated image folders.
   async function files(bucket: string, folder: string): Promise<string[]> {
@@ -136,7 +137,23 @@ export async function clearMyData() {
       if (error) throw new Error(`${bucket}: ${error.message}`);
     }
   }
-  const tables = ['nutrition_meals', 'nutrition_goals', 'planning_actions', 'planning_notices', 'goal_steps', 'book_notes', 'reading_log', 'expenses', 'recurring_expenses', 'books', 'book_subjects', 'goals', 'tasks', 'daily_reflections', 'daily_habits', 'routine_tasks', 'daily_wellness_checks', 'workout_templates', 'meal_templates', 'schedule_days', 'schedule_templates', 'reading_links'];
+  if (keepGoals) {
+    // Protect goal-linked project subtopics and every connected ancestor/descendant
+    // before deleting unrelated planning actions (the parent FK cascades deletes).
+    const actions: { id: string; parent_id: string | null; goal_id: string | null }[] = [];
+    for (let offset = 0; ; offset += 500) {
+      const { data, error } = await client().from('planning_actions').select('id,parent_id,goal_id').eq('user_id', uid).order('id').range(offset, offset + 499);
+      if (error) throw new Error(`planning_actions: ${error.message}`);
+      actions.push(...(data ?? []));
+      if ((data ?? []).length < 500) break;
+    }
+    const toDelete = unrelatedPlanningIds(actions);
+    for (let offset = 0; offset < toDelete.length; offset += 100) {
+      const { error } = await client().from('planning_actions').delete().eq('user_id', uid).in('id', toDelete.slice(offset, offset + 100));
+      if (error) throw new Error(`planning_actions: ${error.message}`);
+    }
+  }
+  const tables = ['nutrition_meals', 'nutrition_goals', ...(keepGoals ? [] : ['planning_actions']), 'planning_notices', ...(keepGoals ? [] : ['goal_steps']), 'book_notes', 'reading_log', 'expenses', 'recurring_expenses', 'books', 'book_subjects', ...(keepGoals ? [] : ['goals']), 'tasks', 'daily_reflections', 'daily_habits', 'routine_tasks', 'daily_wellness_checks', 'workout_templates', 'meal_templates', 'schedule_days', 'schedule_templates', 'reading_links'];
   for (const table of tables) {
     const { error } = await client().from(table).delete().eq('user_id', uid);
     if (error && (table === 'nutrition_meals' || table === 'nutrition_goals') && ['PGRST205','42P01'].includes(error.code)) continue;
