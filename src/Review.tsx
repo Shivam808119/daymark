@@ -3,7 +3,7 @@ import { listOwned } from './lib/api';
 import { isoToday } from './lib/planning';
 import { supabase } from './lib/supabase';
 import type { Goal, GoalStep, Reflection } from './lib/types';
-import { loadRoutineTemplates, loadScheduleHistory } from './Schedule';
+import { blocksForDay, loadRoutineTemplates, loadScheduleHistory } from './Schedule';
 import type { Block, DayRecord, Mode } from './Schedule';
 import { Title } from './ui';
 import { NutritionDaily } from './Nutrition';
@@ -17,7 +17,7 @@ function reflectionText(value: string | null | undefined, prefix: string, marker
   return at < 0 ? '' : value.slice(at + marker.length);
 }
 const progress = (r: DayRecord, templates: Templates) => {
-  const list = (r.day_blocks ?? templates[r.mode]).filter(b => b.kind === 'study' || b.kind === 'stack');
+  const list = blocksForDay(r.entry_date, r, templates);
   return list.length ? Math.round(list.filter(b => r.completed.includes(b.id)).length / list.length * 100) : 0;
 };
 
@@ -76,7 +76,7 @@ export function Review({ initialDay, onEditDay }: { initialDay: string | null; o
   if (selected) {
     const row = byDate.get(selected);
     const notes = reflections.find(r => r.entry_date === selected);
-    const blocks = (row?.day_blocks ?? templates[row?.mode ?? 'home']).filter(b => b.kind === 'study' || b.kind === 'stack');
+    const blocks = blocksForDay(selected, row, templates);
     return <section>
       <div className="dv-bar"><button className="btn ghost" onClick={() => setSelected(null)}>← All days</button><div className="dv-nav"><button className="chip" onClick={() => setSelected(shift(selected, -1))}>‹ Previous</button><button className="chip" onClick={() => setSelected(shift(selected, 1))}>Next ›</button></div>{selected >= shift(today, -1) && <button className="btn" onClick={() => onEditDay(selected)}>Edit this day</button>}</div>
       <Title eyebrow="Daily review" title={longDate(selected)} text={row ? `${row.mode === 'college' ? 'College' : 'Home'} day · ${progress(row, templates)}% of timetable complete` : 'No timetable was saved for this day.'}/>

@@ -3,7 +3,7 @@ import { listOwned } from './lib/api';
 import { notify } from './lib/notify';
 import { isoToday } from './lib/planning';
 import type { Expense, Goal, GoalStep, Reflection } from './lib/types';
-import { loadRoutineTemplates, loadScheduleHistory } from './Schedule';
+import { blocksForDay, loadRoutineTemplates, loadScheduleHistory } from './Schedule';
 import type { Block, DayRecord, Mode } from './Schedule';
 import { Title } from './ui';
 import { NutritionWeekly } from './Nutrition';
@@ -36,7 +36,7 @@ export function Weekly() {
     if (!data) return null;
     const rows = days.map(day => {
       const record = data.schedule.find(r => r.entry_date === day);
-      const blocks = (record?.day_blocks ?? data.templates[record?.mode ?? 'home']).filter(b => b.kind === 'study' || b.kind === 'stack');
+      const blocks = blocksForDay(day, record, data.templates);
       const done = record ? blocks.filter(b => record.completed.includes(b.id)).length : 0;
       const completion = record && blocks.length ? Math.round(100 * done / blocks.length) : 0;
       const sumBlocks = (kind: Block['kind'], checked: boolean) => blocks.reduce((sum, b, i) => sum + (b.kind === kind && b.id !== 'college' && (!checked || record?.completed.includes(b.id)) ? duration(b, blocks[i + 1]) : 0), 0);
