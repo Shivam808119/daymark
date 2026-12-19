@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { blocksForDay, isPersonalSunday, setScheduleUser } from './Schedule';
+import { blocksForDay, isPersonalOpenDay, isPersonalSunday, setScheduleUser } from './Schedule';
 import type { Block, DayRecord } from './Schedule';
 
 const block: Block = { id: 'study', title: 'Study', time: '10:00', starts: '10:00', kind: 'study' };
@@ -15,6 +15,9 @@ describe('personal Sunday schedule', () => {
     expect(isPersonalSunday('2026-12-20')).toBe(true);
     expect(blocksForDay('2026-12-20', row('2026-12-20'), templates)).toEqual([]);
     expect(blocksForDay('2026-12-20', row('2026-12-20', [custom]), templates)).toEqual([custom]);
+    expect(isPersonalOpenDay('2026-12-25')).toBe(true);
+    expect(blocksForDay('2026-12-25', row('2026-12-25'), templates)).toEqual([]);
+    expect(blocksForDay('2026-12-25', row('2026-12-25', [custom]), templates)).toEqual([custom]);
     expect(blocksForDay('2026-12-21', row('2026-12-21'), templates)).toEqual([block]);
   });
   it('does not alter Sunday routines for other accounts', () => {
