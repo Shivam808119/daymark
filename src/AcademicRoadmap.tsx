@@ -59,7 +59,7 @@ export function AcademicRoadmap({ goalId }: { goalId: string }) {
     <div className="academic-at-a-glance"><span><b>{academicBooks.length}</b> books</span><span><b>{academicStages.length}</b> stages</span><span>Target <b>29 Dec 2028</b></span></div>
     {error && <p className="error" role="alert">Could not sync your progress: {error}</p>}
     <div className="academic-workspace">
-      <nav className="academic-navigator" aria-label="Book roadmap navigation">
+      <div className="academic-navigator" role="navigation" aria-label="Book roadmap navigation">
         <div className="academic-nav-heading"><span className="academic-eyebrow">YOUR LIBRARY</span><h4>Explore the stages</h4><p>Select a book to get started.</p></div>
         <div className="academic-stage-list">{academicStages.map((stage, index) => {
           const stageBlocks = blocks.filter(block => block.stageIndex === index);
@@ -69,7 +69,7 @@ export function AcademicRoadmap({ goalId }: { goalId: string }) {
             {expanded && <div className="academic-nav-books">{stageBlocks.map(block => { const item = academicBooks.find(b => b.id === block.bookId)!; const active = selectedKey === `${index}:${item.id}`; return <button className={`academic-nav-book ${active ? 'is-active' : ''}`} type="button" key={`${index}-${item.id}`} aria-current={active ? 'true' : undefined} onClick={() => chooseBook(index, item.id)}><span className="academic-nav-book-icon" aria-hidden="true">▤</span><span><strong>{item.title}</strong><small>By {formatDate(block.deadline)}</small></span></button>; })}</div>}
           </div>;
         })}</div>
-      </nav>
+      </div>
       <article className="academic-reader" key={selectedKey}>
         <header className="academic-reader-header"><div className="academic-book-icon" aria-hidden="true">▤</div><div><span className="academic-eyebrow">STAGE {String(selection.stageIndex + 1).padStart(2, '0')} · SELECTED BOOK</span><h3>{book.title}</h3><p>{book.author}</p></div></header>
         <div className="academic-book-meta"><span>◷ &nbsp;{formatDate(selection.start)} – {formatDate(selection.deadline)}</span><span>▤ &nbsp;{Math.max(0, plannedPages - pagesRead).toLocaleString()} planned pages remaining</span><span>✓ &nbsp;{bookDone} / {bookChapters.length} chapters</span></div>
@@ -85,10 +85,10 @@ export function AcademicRoadmap({ goalId }: { goalId: string }) {
               </div>;
             })}</div>
           </section>
-          <aside className="academic-practice"><div className="academic-section-head"><div><span className="academic-eyebrow">PUT IT INTO PRACTICE</span><h4>Practice & resources</h4><p>Ideas and references for this book.</p></div></div>
+          <section className="academic-practice" aria-label="Practice and resources"><div className="academic-section-head"><div><span className="academic-eyebrow">PUT IT INTO PRACTICE</span><h4>Practice & resources</h4><p>Ideas and references for this book.</p></div></div>
             <section className="academic-resource-group"><div className="academic-group-heading"><span className="academic-group-icon" aria-hidden="true">⌘</span><div><h5>Practical projects</h5><p>Build as you learn</p></div></div>{projects.map(project => { const projectRow = rows.projects.find(row => row.book_key === book.id && row.project_key === project.id); return <details className="academic-project" key={project.id}><summary><span><strong>{project.title}</strong><small>{projectRow?.completed ? 'Completed' : 'View project details'}</small></span><Chevron/></summary><div className="academic-project-body"><p>{project.objective}</p><p><b>What to include</b><br/>{project.requirements.join(' ')}</p><p><b>Tools</b><br/>{project.technologies.join(', ')}</p><p><b>Outcome</b><br/>{project.deliverables.join(' · ')}</p><label><input type="checkbox" checked={projectRow?.completed ?? false} disabled={busy} onChange={e => void run(() => saveAcademicProject(goalId, book.id, project.id, projectRow, { completed: e.target.checked }))}/> Project complete</label></div></details>; })}</section>
             {(['learning', 'technical', 'industry'] as const).map(category => { const filtered = resources.filter(resource => resource.category === category); if (!filtered.length) return null; const label = category === 'learning' ? 'Learning resources' : category === 'technical' ? 'Technical blogs' : 'Industry & research'; return <section className="academic-resource-group" key={category}><div className="academic-group-heading"><span className="academic-group-icon" aria-hidden="true">{category === 'learning' ? '▤' : category === 'technical' ? '✎' : '◇'}</span><div><h5>{label}</h5><p>{category === 'industry' ? 'Connect ideas to the real world' : 'Go deeper at your own pace'}</p></div></div>{filtered.map(resource => <a className="academic-resource-link" key={resource.url} href={resource.url} target="_blank" rel="noopener noreferrer"><span><strong>{resource.title}</strong><small>{resource.why}</small></span><span aria-hidden="true">↗</span></a>)}</section>; })}
-          </aside>
+          </section>
         </div>
       </article>
     </div>
