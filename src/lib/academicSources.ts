@@ -1,0 +1,153 @@
+/** Source links and book chapters checked against the indicated publisher or author source.
+ * Page positions are deliberately omitted unless the owner's copy has been verified. */
+export type AcademicChapterSource = { number: string; title: string };
+export type AcademicBookSource = { bookId: string; contentsUrl: string; chapters: AcademicChapterSource[] };
+
+export const academicSources: AcademicBookSource[] = [
+  { bookId: "discrete", contentsUrl: "https://www.mheducation.com/highered/product/Discrete-Mathematics-and-Its-Applications-Rosen.html?viewOption=student", chapters: ["Foundations: Logic and Proofs", "Basic Structures: Sets, Functions, Sequences, Sums, Matrices", "Algorithms", "Number Theory and Cryptography", "Induction and Recursion", "Counting", "Discrete Probability", "Advanced Counting Techniques", "Relations", "Graphs", "Trees", "Boolean Algebra", "Modeling Computation"].map((title, index) => ({ number: String(index + 1), title })) },
+  { bookId: "ddia", contentsUrl: "https://www.oreilly.com/library/view/designing-data-intensive/9781491903063/", chapters: ["Reliable, Scalable, and Maintainable Applications", "Data Models and Query Languages", "Storage and Retrieval", "Encoding and Evolution", "Replication", "Partitioning", "Transactions", "The Trouble with Distributed Systems", "Consistency and Consensus", "Batch Processing", "Stream Processing", "The Future of Data Systems"].map((title, index) => ({ number: String(index + 1), title })) },
+  { bookId: "web-security", contentsUrl: "https://www.oreilly.com/library/view/web-application-security/9781492053101/", chapters: ["The History of Software Security", "Introduction to Web Application Reconnaissance", "The Structure of a Modern Web Application", "Finding Subdomains", "API Analysis", "Identifying Third-Party Dependencies", "Identifying Weak Points in Application Architecture", "Part I Summary", "Introduction to Hacking Web Applications", "Cross-Site Scripting (XSS)", "Cross-Site Request Forgery (CSRF)", "XML External Entity (XXE)", "Injection", "Denial of Service (DoS)", "Exploiting Third-Party Dependencies", "Part II Summary", "Securing Modern Web Applications", "Secure Application Architecture", "Reviewing Code for Security", "Vulnerability Discovery", "Vulnerability Management", "Defending Against XSS Attacks", "Defending Against CSRF Attacks", "Defending Against XXE", "Defending Against Injection", "Defending Against DoS", "Securing Third-Party Dependencies", "Part III Summary", "Conclusion"].map((title, index) => ({ number: String(index + 1), title })) },
+  { bookId: "toc", contentsUrl: "https://www.cengage.uk/c/introduction-to-the-theory-of-computation-3e-sipser/9781133187790/", chapters: ["Regular Languages", "Context-Free Languages", "The Church-Turing Thesis", "Decidability", "Reducibility", "Advanced Topics in Computability Theory", "Time Complexity", "Space Complexity", "Intractability", "Advanced Topics in Complexity Theory"].map((title, index) => ({ number: String(index + 1), title })) },
+  { bookId: "graphics", contentsUrl: "https://www.routledge.com/Fundamentals-of-Computer-Graphics/Shirley-Marschner/p/book/9780367505585", chapters: ["Introduction", "Miscellaneous Math", "Raster Images", "Ray Tracing", "Surface Shading", "Linear Algebra", "Transformation Matrices", "Viewing", "The Graphics Pipeline", "Signal Processing", "Texture Mapping", "Data Structures for Graphics", "Sampling", "Physics-Based Rendering", "Curves", "Computer Animation", "Using Graphics Hardware", "Color", "Visual Perception", "Tone Reproduction", "Implicit Modeling", "Computer Graphics in Games", "Visualization"].map((title, index) => ({ number: String(index + 1), title })) },
+  {
+    bookId: 'ostep', contentsUrl: 'https://pages.cs.wisc.edu/~remzi/OSTEP/toc.pdf',
+    chapters: ['A Dialogue on the Book', 'Introduction to Operating Systems', 'A Dialogue on Virtualization', 'The Abstraction: The Process', 'Interlude: Process API', 'Mechanism: Limited Direct Execution', 'Scheduling: Introduction', 'Scheduling: The Multi-Level Feedback Queue', 'Scheduling: Proportional Share', 'Multiprocessor Scheduling (Advanced)', 'Summary Dialogue on CPU Virtualization', 'A Dialogue on Memory Virtualization', 'The Abstraction: Address Spaces', 'Interlude: Memory API', 'Mechanism: Address Translation', 'Segmentation', 'Free-Space Management', 'Paging: Introduction', 'Paging: Faster Translations (TLBs)', 'Paging: Smaller Tables', 'Beyond Physical Memory: Mechanisms', 'Beyond Physical Memory: Policies', 'Complete Virtual Memory Systems', 'Summary Dialogue on Memory Virtualization', 'A Dialogue on Concurrency', 'Concurrency: An Introduction', 'Interlude: Thread API', 'Locks', 'Lock-based Concurrent Data Structures', 'Condition Variables', 'Semaphores', 'Common Concurrency Problems', 'Event-based Concurrency (Advanced)', 'Summary Dialogue on Concurrency', 'A Dialogue on Persistence', 'I/O Devices', 'Hard Disk Drives', 'Redundant Arrays of Inexpensive Disks (RAIDs)', 'Interlude: Files and Directories', 'File System Implementation', 'Locality and The Fast File System', 'Crash Consistency: FSCK and Journaling', 'Log-structured File Systems', 'Flash-based SSDs', 'Data Integrity and Protection', 'Summary Dialogue on Persistence', 'A Dialogue on Distribution', 'Distributed Systems', 'Sun’s Network File System (NFS)', 'The Andrew File System (AFS)', 'Summary Dialogue on Distribution'].map((title, index) => ({ number: String(index + 1), title })),
+  },
+  {
+    bookId: 'udl', contentsUrl: 'https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/15055/prince_toc_.pdf',
+    chapters: ['Introduction', 'Supervised Learning', 'Shallow Neural Networks', 'Deep Neural Networks', 'Loss Functions', 'Fitting Models', 'Gradients and Initialization', 'Measuring Performance', 'Regularization', 'Convolutional Networks', 'Residual Networks', 'Transformers', 'Graph Neural Networks', 'Unsupervised Learning', 'Generative Adversarial Networks', 'Normalizing Flows', 'Variational Autoencoders', 'Diffusion Models', 'Reinforcement Learning', 'Why Does Deep Learning Work?', 'Deep Learning and Ethics'].map((title, index) => ({ number: String(index + 1), title })),
+  },
+  {
+    bookId: 'ai-engineering', contentsUrl: 'https://www.oreilly.com/library/view/ai-engineering/9781098166298/',
+    chapters: ['Introduction to Building AI Applications with Foundation Models', 'Understanding Foundation Models', 'Evaluation Methodology', 'Evaluate AI Systems', 'Prompt Engineering', 'RAG and Agents', 'Finetuning', 'Dataset Engineering', 'Inference Optimization', 'AI Engineering Architecture and User Feedback'].map((title, index) => ({ number: String(index + 1), title })),
+  },
+  {
+    bookId: 'database', contentsUrl: 'https://www.db-book.com/toc-dir/toc.pdf',
+    chapters: ['Introduction', 'Introduction to the Relational Model', 'Introduction to SQL', 'Intermediate SQL', 'Advanced SQL', 'Database Design Using the E-R Model', 'Relational Database Design', 'Complex Data Types', 'Application Development', 'Big Data', 'Data Analytics', 'Physical Storage Systems', 'Data Storage Structures', 'Indexing', 'Query Processing', 'Query Optimization', 'Transactions', 'Concurrency Control', 'Recovery System', 'Database-System Architectures', 'Parallel and Distributed Storage', 'Parallel and Distributed Query Processing', 'Parallel and Distributed Transaction Processing', 'Advanced Indexing Techniques', 'Advanced Application Development', 'Blockchain Databases', 'Formal Relational Query Languages', 'Advanced Relational Database Design', 'Object-Based Databases', 'XML', 'Information Retrieval', 'PostgreSQL'].map((title, index) => ({ number: String(index + 1), title })),
+  },
+  {
+    bookId: 'probability', contentsUrl: 'https://www.oreilly.com/library/view/introduction-to-probability/9780429766732/xhtml/07_Contents.xhtml',
+    chapters: ['Probability and Counting', 'Conditional Probability', 'Random Variables and Their Distributions', 'Expectation', 'Continuous Random Variables', 'Moments', 'Joint Distributions', 'Transformations', 'Conditional Expectation', 'Inequalities and Limit Theorems', 'Markov Chains', 'Markov Chain Monte Carlo', 'Poisson Processes'].map((title, index) => ({ number: String(index + 1), title })),
+  },
+  {
+    bookId: 'sicp', contentsUrl: 'https://sicp.sourceacademy.org/',
+    chapters: ['Building Abstractions with Functions', 'Building Abstractions with Data', 'Modularity, Objects, and State', 'Metalinguistic Abstraction', 'Computing with Register Machines'].map((title, index) => ({ number: String(index + 1), title })),
+  },
+  {
+    bookId: 'elements', contentsUrl: 'https://mitpress.mit.edu/9780262361002/the-elements-of-computing-systems/',
+    chapters: ['Boolean Logic', 'Boolean Arithmetic', 'Memory', 'Machine Language', 'Computer Architecture', 'Assembler', 'Virtual Machine I: Processing', 'Virtual Machine II: Control', 'High-Level Language', 'Compiler I: Syntax Analysis', 'Compiler II: Code Generation', 'Operating System', 'More Fun to Go'].map((title, index) => ({ number: String(index + 1), title })),
+  },
+  {
+    bookId: 'islp', contentsUrl: 'https://www.statlearning.com/',
+    chapters: ['Introduction', 'Statistical Learning', 'Linear Regression', 'Classification', 'Resampling Methods', 'Linear Model Selection and Regularization', 'Moving Beyond Linearity', 'Tree-Based Methods', 'Support Vector Machines', 'Deep Learning', 'Survival Analysis and Censored Data', 'Unsupervised Learning', 'Multiple Testing'].map((title, index) => ({ number: String(index + 1), title })),
+  },
+  {
+    bookId: 'swe-google', contentsUrl: 'https://abseil.io/resources/swe-book',
+    chapters: ['What Is Software Engineering?', 'How to Work Well on Teams', 'Knowledge Sharing', 'Engineering for Equity', 'How to Lead a Team', 'Leading at Scale', 'Measuring Engineering Productivity', 'Style Guides and Rules', 'Code Review', 'Documentation', 'Testing Overview', 'Unit Testing', 'Test Doubles', 'Larger Testing', 'Deprecation', 'Version Control and Branch Management', 'Code Search', 'Build Systems and Build Philosophy', 'Critique: Google’s Code Review Tool', 'Static Analysis', 'Dependency Management', 'Large-Scale Changes', 'Continuous Integration', 'Continuous Delivery', 'Compute as a Service'].map((title, index) => ({ number: String(index + 1), title })),
+  },
+  {
+    bookId: 'networks', contentsUrl: 'https://www.pearson.com/en-gb/subject-catalog/p/computer-networking-global-edition/P200000004686/9781292405469',
+    chapters: ['Computer Networks and the Internet', 'Application Layer', 'Transport Layer', 'The Network Layer: Data Plane', 'The Network Layer: Control Plane', 'The Link Layer and LANs', 'Wireless and Mobile Networks', 'Security in Computer Networks'].map((title, index) => ({ number: String(index + 1), title })),
+  },
+  {
+    bookId: 'python', contentsUrl: 'https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/13616/3E_TOC.pdf',
+    chapters: ['Getting Started', 'Introduction to Python', 'Some Simple Numerical Programs', 'Functions, Scoping, and Abstraction', 'Structured Types and Mutability', 'Recursion and Global Variables', 'Modules and Files', 'Testing and Debugging', 'Exceptions and Assertions', 'Classes and Object-Oriented Programming', 'A Simplistic Introduction to Algorithmic Complexity', 'Some Simple Algorithms and Data Structures', 'Plotting and More About Classes', 'Knapsack and Graph Optimization Problems', 'Dynamic Programming', 'Random Walks and More About Data Visualization', 'Stochastic Programs, Probability, and Distributions', 'Monte Carlo Simulation', 'Sampling and Confidence', 'Understanding Experimental Data', 'Randomized Trials and Hypothesis Checking', 'Lies, Damned Lies, and Statistics', 'Exploring Data with Pandas', 'A Quick Look at Machine Learning', 'Clustering', 'Classification Methods'].map((title, index) => ({ number: String(index + 1), title })),
+  },
+  {
+    bookId: 'clrs', contentsUrl: 'https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf',
+    chapters: ['The Role of Algorithms in Computing', 'Getting Started', 'Characterizing Running Times', 'Divide-and-Conquer', 'Probabilistic Analysis and Randomized Algorithms', 'Heapsort', 'Quicksort', 'Sorting in Linear Time', 'Medians and Order Statistics', 'Elementary Data Structures', 'Hash Tables', 'Binary Search Trees', 'Red-Black Trees', 'Dynamic Programming', 'Greedy Algorithms', 'Amortized Analysis', 'Augmenting Data Structures', 'B-Trees', 'Data Structures for Disjoint Sets', 'Elementary Graph Algorithms', 'Minimum Spanning Trees', 'Single-Source Shortest Paths', 'All-Pairs Shortest Paths', 'Maximum Flow', 'Matchings in Bipartite Graphs', 'Parallel Algorithms', 'Online Algorithms', 'Matrix Operations', 'Linear Programming', 'Polynomials and the FFT', 'Number-Theoretic Algorithms', 'String Matching', 'Machine-Learning Algorithms', 'NP-Completeness', 'Approximation Algorithms'].map((title, index) => ({ number: String(index + 1), title })),
+  },
+  {
+    bookId: 'cpp', contentsUrl: 'https://www.stroustrup.com/PPP3_TOC.pdf',
+    chapters: [
+      { number: '0', title: 'Notes to the Reader' }, { number: '1', title: 'Hello, World!' },
+      { number: '2', title: 'Objects, Types, and Values' }, { number: '3', title: 'Computation' },
+      { number: '4', title: 'Errors!' }, { number: '5', title: 'Writing a Program' },
+      { number: '6', title: 'Completing a Program' }, { number: '7', title: 'Technicalities: Functions, etc.' },
+      { number: '8', title: 'Technicalities: Classes, etc.' }, { number: '9', title: 'Input and Output Streams' },
+      { number: '10', title: 'A Display Model' }, { number: '11', title: 'Graphics Classes' },
+      { number: '12', title: 'Class Design' }, { number: '13', title: 'Graphing Functions and Data' },
+      { number: '14', title: 'Graphical User Interfaces' }, { number: '15', title: 'Vector and Free Store' },
+      { number: '16', title: 'Arrays, Pointers, and References' }, { number: '17', title: 'Essential Operations' },
+      { number: '18', title: 'Templates and Exceptions' }, { number: '19', title: 'Containers and Iterators' },
+      { number: '20', title: 'Maps and Sets' }, { number: '21', title: 'Algorithms' },
+    ],
+  },
+  {
+    bookId: 'csa',
+    contentsUrl: 'https://in.pearson.com/content/dam/region-growth/india/pearson-india/in-pdc/images/catalogue/pdf/Catalogue-CSE.pdf',
+    chapters: [
+      { number: '1', title: 'Introduction' },
+      { number: '2', title: 'Digital Logic Circuits' },
+      { number: '3', title: 'Digital Components' },
+      { number: '4', title: 'Data Representation' },
+      { number: '5', title: 'Register Transfer and Microoperations' },
+      { number: '6', title: 'Basic Computer Organization and Design' },
+      { number: '7', title: 'Programming the Basic Computer' },
+      { number: '8', title: 'Microprogrammed Control' },
+      { number: '9', title: 'Central Processing Unit' },
+      { number: '10', title: 'Pipeline and Vector Processing' },
+      { number: '11', title: 'Computer Arithmetic' },
+      { number: '12', title: 'Input-Output Organization' },
+      { number: '13', title: 'Memory Organization' },
+      { number: '14', title: 'Multiprocessors' },
+      { number: '15', title: 'Peripheral Devices' },
+    ],
+  },
+  {
+    bookId: 'mml',
+    contentsUrl: 'https://www.cambridge.org/highereducation/books/mathematics-for-machine-learning/5EE57FD1CFB23E6EB11E130309C7EF98',
+    chapters: [
+      { number: '1', title: 'Introduction and Motivation' },
+      { number: '2', title: 'Linear Algebra' },
+      { number: '3', title: 'Analytic Geometry' },
+      { number: '4', title: 'Matrix Decompositions' },
+      { number: '5', title: 'Vector Calculus' },
+      { number: '6', title: 'Probability and Distributions' },
+      { number: '7', title: 'Continuous Optimization' },
+      { number: '8', title: 'When Models Meet Data' },
+      { number: '9', title: 'Linear Regression' },
+      { number: '10', title: 'Dimensionality Reduction with Principal Component Analysis' },
+      { number: '11', title: 'Density Estimation with Gaussian Mixture Models' },
+      { number: '12', title: 'Classification with Support Vector Machines' },
+    ],
+  },
+  {
+    bookId: 'aima',
+    contentsUrl: 'https://aima.cs.berkeley.edu/',
+    chapters: [
+      { number: '1', title: 'Introduction' }, { number: '2', title: 'Intelligent Agents' },
+      { number: '3', title: 'Solving Problems by Searching' }, { number: '4', title: 'Search in Complex Environments' },
+      { number: '5', title: 'Adversarial Search and Games' }, { number: '6', title: 'Constraint Satisfaction Problems' },
+      { number: '7', title: 'Logical Agents' }, { number: '8', title: 'First-Order Logic' },
+      { number: '9', title: 'Inference in First-Order Logic' }, { number: '10', title: 'Knowledge Representation' },
+      { number: '11', title: 'Automated Planning' }, { number: '12', title: 'Quantifying Uncertainty' },
+      { number: '13', title: 'Probabilistic Reasoning' }, { number: '14', title: 'Probabilistic Reasoning over Time' },
+      { number: '15', title: 'Probabilistic Programming' }, { number: '16', title: 'Making Simple Decisions' },
+      { number: '17', title: 'Making Complex Decisions' }, { number: '18', title: 'Multiagent Decision Making' },
+      { number: '19', title: 'Learning from Examples' }, { number: '20', title: 'Learning Probabilistic Models' },
+      { number: '21', title: 'Deep Learning' }, { number: '22', title: 'Reinforcement Learning' },
+      { number: '23', title: 'Natural Language Processing' }, { number: '24', title: 'Deep Learning for Natural Language Processing' },
+      { number: '25', title: 'Computer Vision' }, { number: '26', title: 'Robotics' },
+      { number: '27', title: 'Philosophy, Ethics, and Safety of AI' }, { number: '28', title: 'The Future of AI' },
+    ],
+  },
+  {
+    bookId: 'csapp',
+    contentsUrl: 'https://www.pearson.com/en-us/subject-catalog/p/management-information-systems/P200000003479',
+    chapters: [
+      { number: '1', title: 'A Tour of Computer Systems' },
+      { number: '2', title: 'Representing and Manipulating Information' },
+      { number: '3', title: 'Machine-Level Representation of Programs' },
+      { number: '4', title: 'Processor Architecture' },
+      { number: '5', title: 'Optimizing Program Performance' },
+      { number: '6', title: 'The Memory Hierarchy' },
+      { number: '7', title: 'Linking' },
+      { number: '8', title: 'Exceptional Control Flow' },
+      { number: '9', title: 'Virtual Memory' },
+      { number: '10', title: 'System-Level I/O' },
+      { number: '11', title: 'Network Programming' },
+      { number: '12', title: 'Concurrent Programming' },
+    ],
+  },
+];
