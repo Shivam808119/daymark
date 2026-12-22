@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { listOwned } from './lib/api';
 import { isoToday } from './lib/planning';
+import { requiredCompletion } from './lib/studySchedule';
 import { supabase } from './lib/supabase';
 import type { Goal, GoalStep, Reflection } from './lib/types';
 import { blocksForDay, loadRoutineTemplates, loadScheduleHistory } from './Schedule';
@@ -18,7 +19,7 @@ function reflectionText(value: string | null | undefined, prefix: string, marker
 }
 const progress = (r: DayRecord, templates: Templates) => {
   const list = blocksForDay(r.entry_date, r, templates);
-  return list.length ? Math.round(list.filter(b => r.completed.includes(b.id)).length / list.length * 100) : 0;
+  return requiredCompletion(list, r.completed).percent;
 };
 
 function BoardImage({ path }: { path: string }) {

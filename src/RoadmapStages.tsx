@@ -5,6 +5,7 @@ import { projectBriefs } from './projectBriefs';
 import { dedupeGoalSteps, matchingGoalSteps } from './lib/goalSteps';
 import { useEffect, useState } from 'react';
 import type { Goal, GoalStep } from './lib/types';
+import { fullstackStages } from './lib/fullstackPlan';
 
 const legacy: Record<string, string> = {
   'Frontend Development': '40 days · 80 hours · by 19 Jan 2027', 'Backend Development': '30 days · 60 hours · by 18 Feb 2027',
@@ -557,7 +558,7 @@ function CsaResources({references}:{references:{step:GoalStep;label:string}[]}) 
  });
  return <details className="roadmap-resources csa-resources"><summary><span className="resource-heading"><strong>Resources &amp; industry references</strong><small>Handy places to learn and explore</small></span><span className="resource-count">{links.length} <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></span></summary><div className="csa-resource-grid">{links.map(link=><article key={link.url}><div><strong>{link.name}</strong><p>{link.description}</p></div><a href={link.url} target="_blank" rel="noopener noreferrer">Open resource ↗</a></article>)}</div></details>;
 }
-export function RoadmapStages({steps, goal, manageOpen, run}:{steps:GoalStep[];goal:Goal & {notes?:string|null};manageOpen:boolean;run:(action:()=>Promise<unknown>)=>Promise<void>}) {
+export function RoadmapStages({steps, goal, manageOpen, run, isPersonalAccount = false}:{steps:GoalStep[];goal:Goal & {notes?:string|null};manageOpen:boolean;run:(action:()=>Promise<unknown>)=>Promise<void>;isPersonalAccount?:boolean}) {
  const groups = new Map<string, {step:GoalStep; label:string}[]>();
  for (const step of dedupeGoalSteps(steps).sort((a,b)=>/^\d{2} /.test(a.title)&&/^\d{2} /.test(b.title)?a.title.localeCompare(b.title):0)) {
    const pipe = step.title.indexOf('|');
@@ -577,7 +578,9 @@ export function RoadmapStages({steps, goal, manageOpen, run}:{steps:GoalStep[];g
  });
  const tracked=dedupeGoalSteps(steps).filter(s=>!s.title.includes('|[Reference] ')); const count=tracked.filter(s=>s.done).length, percent=tracked.length?Math.round(count/tracked.length*100):Math.round(Number(goal.completion_percentage ?? 0));
  const target = /(?:daily commitment|study target)\s*:\s*(\d+\s*hours?)/i.exec(goal.notes ?? '')?.[1];
- const date = goal.deadline ? new Date(`${goal.deadline}T12:00:00`).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}) : null;
+ const isPersonalFullStack = isPersonalAccount && goal.title.trim().toLowerCase() === 'full stack developer';
+ const shownDeadline = isPersonalFullStack ? '2027-10-02' : goal.deadline;
+ const date = shownDeadline ? new Date(`${shownDeadline}T12:00:00`).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}) : null;
  return <section className="roadmap roadmap-v2" aria-label="Goal roadmap">
   <div className="roadmap-hero"><div><span className="roadmap-kicker">YOUR LEARNING ROADMAP</span><h3>{goal.title}</h3><p>Build your skills one meaningful step at a time.</p><div className="roadmap-hero-meta">{date && <span>◷ &nbsp;By {date}</span>}{target && <span>◉ &nbsp;{target} daily</span>}<span>⚑ &nbsp;{groups.size} stages</span><span>▤ &nbsp;{tracked.length} milestones</span></div></div><div className="roadmap-hero-progress" aria-label={`${percent}% complete`}><strong>{percent}%</strong><span>{count} / {tracked.length} completed</span></div></div>
   <div className="roadmap-heading roadmap-v2-heading"><div><span className="roadmap-kicker">YOUR PATH FORWARD</span><h3>Your stages</h3></div><span>{count} of {tracked.length} completed</span></div>
@@ -593,8 +596,10 @@ export function RoadmapStages({steps, goal, manageOpen, run}:{steps:GoalStep[];g
     const isCsa=isAcademic && name.trim() === "Computer System Architecture";
     const isFullStack=goal.title.trim().toLowerCase() === "full stack developer";
     const isGuided=isAcademic || isFullStack;
+    const revisedStage = isPersonalAccount && isFullStack ? fullstackStages().find(stage => stage.stage === name) : undefined;
+    const plannedInfo = revisedStage ? `${revisedStage.days} days · ${revisedStage.hours} hours · by ${new Date(`${revisedStage.deadline}T12:00:00`).toLocaleDateString(undefined, {day:'numeric',month:'short',year:'numeric'})}` : undefined;
     return <details className="roadmap-stage" key={name}>
-      <summary><span className="roadmap-stage-icon">{String(index+1).padStart(2,'0')}</span><span className="roadmap-stage-title"><strong>{name.replace(/^\d{2} /,'')}</strong><small>{legacy[name] ?? stageDetails(pieces) ?? (pieces.length>1 ? pieces.slice(1).join(' · ') : `${done} of ${trackedItems.length} completed`)}</small></span><span className="roadmap-stage-progress"><b>{progress}%</b><small>{done} / {trackedItems.length} done</small></span><span className="roadmap-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <summary><span className="roadmap-stage-icon">{String(index+1).padStart(2,'0')}</span><span className="roadmap-stage-title"><strong>{name.replace(/^\d{2} /,'')}</strong><small>{plannedInfo ?? legacy[name] ?? stageDetails(pieces) ?? (pieces.length>1 ? pieces.slice(1).join(' · ') : `${done} of ${trackedItems.length} completed`)}</small></span><span className="roadmap-stage-progress"><b>{progress}%</b><small>{done} / {trackedItems.length} done</small></span><span className="roadmap-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6"/></svg></span></summary>
       <div className="roadmap-stage-body"><div className="roadmap-bar"><i style={{width:`${progress}%`}}/></div><div className="roadmap-columns">
         <div className="roadmap-list"><div className="roadmap-section-title"><h4>Learning targets</h4><span>{topics.length}</span></div>{topics.map(({step,label})=><MilestoneEditor key={step.id} step={step} label={label} display={metadataItem?.step.id===step.id ? pieces[0] : label.replace(/^\d{3} /,'')} manageOpen={manageOpen} run={run} allSteps={steps}/>)}{manageOpen && <form className="project-subtopic-add" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const title=String(new FormData(form).get('title')||'').trim();if(title){void run(()=>saveOwned('goal_steps',{goal_id:goal.id,title:`${name}|${title}`,done:false}));form.reset();}}}><input name="title" aria-label={`Add a learning target to ${name}`} placeholder="New learning target" maxLength={200} required/><button className="chip on">+ Target</button></form>}</div>
         <div className="roadmap-list roadmap-project-list"><div className="roadmap-section-title"><h4>Projects</h4><span>{projects.length}</span></div>{projects.map(({step,label})=><ProjectCard key={step.id} step={step} label={label} goalId={goal.id} manageOpen={manageOpen} run={run} allSteps={steps} references={references} isCsa={isGuided}/>)}{!projects.length && <p className="roadmap-empty">No projects in this stage yet.</p>}

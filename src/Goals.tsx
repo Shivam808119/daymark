@@ -6,6 +6,7 @@ import { Title } from './ui';
 import { GoalTopics } from './GoalTopics';
 import { dedupeGoalSteps } from './lib/goalSteps';
 import { RoadmapStages } from './RoadmapStages';
+import { AcademicRoadmap } from './AcademicRoadmap';
 import './roadmap.css';
 import { failure, parse, splitItems } from './util';
 
@@ -27,7 +28,7 @@ function parseMilestone(title: string, startDate?: string | null): ParsedMilesto
   return { detail: title };
 }
 const displayMilestoneDate = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-export function Goals() {
+export function Goals({ isPersonalAccount = false }: { isPersonalAccount?: boolean }) {
   const [year, setYear] = useState(parse(isoToday()).getFullYear());
   const [goals, setGoals] = useState<G[]>([]);
   const [steps, setSteps] = useState<GoalStep[]>([]);
@@ -137,7 +138,7 @@ export function Goals() {
         <h2>{focused.title}</h2>{manageOpen && <form className="goal-rename" onSubmit={e => { e.preventDefault(); if (editTitle.trim() && editTitle.trim() !== focused.title) void run(() => updateOwned('goals', focused.id, { title: editTitle.trim() })); }}><label htmlFor="goal-title-edit">Goal name</label><div><input id="goal-title-edit" value={editTitle} onChange={e => setEditTitle(e.target.value)} maxLength={200}/><button className="chip" disabled={!editTitle.trim() || editTitle.trim() === focused.title}>Save name</button></div></form>}
         {focused.notes && <div className="goal-focus-notes"><button className="plain" onClick={() => setNotesOpen(v => !v)}>{notesOpen ? '▴ Hide your vision' : '▾ Read your vision & notes'}</button>{notesOpen && <p>{focused.notes}</p>}</div>}
         {manageOpen && <GoalTopics goalId={focused.id}/>}
-        <RoadmapStages goal={focused} steps={focusSteps} manageOpen={manageOpen} run={run}/>
+        {isPersonalAccount && focused.title.trim().toLowerCase() === "computer science academic book" ? <><AcademicRoadmap goalId={focused.id}/><details><summary>Previous milestones and progress</summary><p>Your existing milestones are preserved here for review.</p><RoadmapStages goal={focused} steps={focusSteps} manageOpen={manageOpen} run={run}/></details></> : <RoadmapStages goal={focused} steps={focusSteps} manageOpen={manageOpen} run={run} isPersonalAccount={isPersonalAccount}/>}
         {manageOpen && <><form className="goal-milestone-add" onSubmit={e => { e.preventDefault(); if (!newStep.trim()) return; const title = newStep.trim(); setNewStep(''); void run(() => saveOwned('goal_steps', { goal_id: focused.id, title, done: false })); }}><input value={newStep} onChange={e => setNewStep(e.target.value)} placeholder="What's the next small step?"/><button className="btn" disabled={!newStep.trim()}>+ Add step</button></form>
         {!focusSteps.length && splitItems(focused.notes ?? '').length >= 2 && <button className="chip" onClick={() => void run(() => upsertMany('goal_steps', splitItems(focused.notes ?? '').map(title => ({ goal_id: focused.id, title, done: false }))))}>Turn notes into a checklist</button>}
         {!focusSteps.length && <div className="goal-manual"><span>Or set progress manually</span><button className="chip" onClick={() => void run(() => updateOwned('goals', focused.id, { completion_percentage: Math.max(0, focusProgress - 10) }))}>−10%</button><button className="chip" onClick={() => void run(() => updateOwned('goals', focused.id, { completion_percentage: Math.min(100, focusProgress + 10) }))}>+10%</button></div>}

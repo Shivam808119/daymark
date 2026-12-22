@@ -957,3 +957,8 @@ u.flag { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; bord
 .goal-practice { margin:12px 0 0 29px; border-top:1px solid var(--line); padding-top:10px; color:var(--muted); font-size:.83rem; }
 .goal-practice summary { display:flex; justify-content:space-between; cursor:pointer; color:var(--brand); font-weight:700; list-style:none; padding:0; }
 .goal-practice ol { margin:10px 0 0; padding-left:19px; line-height:1.6; }.goal-practice li+li { margin-top:6px; }
+
+/* Breaks are informational and do not have a checkbox. */
+.schedule-block.break { grid-template-columns: 21px minmax(105px,150px) minmax(0,1fr); cursor: default; color: var(--muted); }
+.schedule-block.break .schedule-time { grid-column: 2; }
+.schedule-block.college { border: 1px solid var(--line); border-left: 5px solid var(--brand); background: var(--surface-2); border-radius: 12px; margin: 6px 0; padding-left: 12px; }

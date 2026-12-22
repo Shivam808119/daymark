@@ -16,7 +16,8 @@ describe('personal Sunday schedule', () => {
     expect(blocksForDay('2026-12-20', row('2026-12-20'), templates)).toEqual([]);
     expect(blocksForDay('2026-12-20', row('2026-12-20', [custom]), templates)).toEqual([custom]);
     expect(isPersonalOpenDay('2026-12-25')).toBe(true);
-    expect(blocksForDay('2026-12-25', row('2026-12-25'), templates)).toEqual([]);
+    expect(blocksForDay('2026-12-25', row('2026-12-25'), templates)).toEqual([block]);
+    expect(blocksForDay('2026-12-27', row('2026-12-27'), templates)).toEqual([block]);
     expect(blocksForDay('2026-12-25', row('2026-12-25', [custom]), templates)).toEqual([custom]);
     expect(blocksForDay('2026-12-21', row('2026-12-21'), templates)).toEqual([block]);
   });

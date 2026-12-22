@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { listOwned } from './lib/api';
 import { notify } from './lib/notify';
 import { isoToday } from './lib/planning';
+import { requiredCompletion } from './lib/studySchedule';
 import type { Expense, Goal, GoalStep, Reflection } from './lib/types';
 import { blocksForDay, loadRoutineTemplates, loadScheduleHistory } from './Schedule';
 import type { Block, DayRecord, Mode } from './Schedule';
@@ -37,11 +38,12 @@ export function Weekly() {
     const rows = days.map(day => {
       const record = data.schedule.find(r => r.entry_date === day);
       const blocks = blocksForDay(day, record, data.templates);
-      const done = record ? blocks.filter(b => record.completed.includes(b.id)).length : 0;
-      const completion = record && blocks.length ? Math.round(100 * done / blocks.length) : 0;
-      const sumBlocks = (kind: Block['kind'], checked: boolean) => blocks.reduce((sum, b, i) => sum + (b.kind === kind && b.id !== 'college' && (!checked || record?.completed.includes(b.id)) ? duration(b, blocks[i + 1]) : 0), 0);
+      const totals = requiredCompletion(blocks, record?.completed ?? []);
+      const done = record ? totals.done : 0;
+      const completion = record ? totals.percent : 0;
+      const sumBlocks = (kind: Block['kind'], checked: boolean) => blocks.reduce((sum, b, i) => sum + (b.kind === kind && b.id !== 'college' && !b.optional && (!checked || record?.completed.includes(b.id)) ? duration(b, blocks[i + 1]) : 0), 0);
       return {
-        day, record, done, completion, total: record ? blocks.length : 0,
+        day, record, done, completion, total: record ? totals.total : 0,
         fullstack: record ? sumBlocks('stack', true) : 0,
         academics: record ? sumBlocks('study', true) : 0,
         plannedAcademic: record ? sumBlocks('study', false) : 0,

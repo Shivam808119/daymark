@@ -117,7 +117,7 @@ function Layout({ userId, userName, theme, setTheme }: { userId: string; userNam
     <header className="topbar"><span className="orb">D</span><b>{TITLES[page]}</b><button onClick={() => setSearching(true)} aria-label="Search"><Icon n="search" size={20}/></button><button onClick={toggleTheme} aria-label="Switch theme"><Icon n={theme === 'dark' ? 'sun' : 'moon'} size={20}/></button></header>
     <main key={`${page}-${nav.date ?? ''}`}>
       {page === 'today' || page === 'schedule' ? <Today startDate={nav.date ?? isoToday()} onGo={go} userName={userName} isPersonalAccount={userId === PERSONAL_ACCOUNT_ID}/>
-        : page === 'goals' ? <Goals/>
+        : page === 'goals' ? <Goals isPersonalAccount={userId === PERSONAL_ACCOUNT_ID}/>
         : page === 'nutrition' ? <Nutrition/>
         : page === 'notices' ? <PlanningBoard mode="notices"/>
         : page === 'review' ? <Review initialDay={nav.date} onEditDay={d => go('today', d)}/>
