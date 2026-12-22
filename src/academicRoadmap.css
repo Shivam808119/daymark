@@ -56,3 +56,4 @@
 :root[data-theme=dark] .academic-roadmap .academic-resources>summary{background:linear-gradient(120deg,#244737,#19362a);border-color:#466d57;color:#d5f1df}
 :root[data-theme=dark] .academic-reference-group h5{color:#b8d2c2}
 @media(max-width:1050px){.academic-roadmap .academic-reader-grid{grid-template-columns:1fr}.academic-roadmap .academic-reader-grid>section{padding:16px}}
+.academic-roadmap .resource-count > span::after{content:none}.academic-roadmap .resource-count svg{display:block}
