@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import {act} from 'react';
 import {createRoot} from 'react-dom/client';
-import {afterEach, describe, expect, it, vi} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 import {AcademicBookEditor} from './AcademicBookEditor';
 (globalThis as Record<string,unknown>).IS_REACT_ACT_ENVIRONMENT=true;
 describe('academic book editor',()=>{
@@ -13,3 +13,4 @@ describe('academic book editor',()=>{
   await act(async()=>root.unmount());host.remove();
  });
 });
+
