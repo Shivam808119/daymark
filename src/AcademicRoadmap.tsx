@@ -51,25 +51,21 @@ export function AcademicRoadmap({ goalId }: { goalId: string }) {
   const pagesRead = bookRow?.pages_read ?? 0;
   const chooseBook = (stage: number, bookId: string) => { setStageIndex(stage); setSelectedKey(`${stage}:${bookId}`); setChapterOpen(null); };
 
-  return <section className="academic-roadmap" aria-label="Academic books roadmap">
-    <div className="academic-current">
-      <div className="academic-current-copy"><span className="academic-eyebrow">YOUR READING ROADMAP</span><h3>One book. One chapter at a time.</h3><p>Choose a book to explore its chapters, projects and learning resources.</p></div>
-      <div className="academic-total"><strong>{percent(completed, chapters.length)}<span>%</span></strong><small>{completed} of {chapters.length} chapters</small><div className="academic-progress"><i style={{ width: `${percent(completed, chapters.length)}%` }}/></div></div>
-    </div>
-    <div className="academic-at-a-glance"><span><b>{academicBooks.length}</b> books</span><span><b>{academicStages.length}</b> stages</span><span>Target <b>29 Dec 2028</b></span></div>
+  return <section className="roadmap roadmap-v2 academic-roadmap" aria-label="Academic books roadmap">
+    <div className="roadmap-hero"><div><span className="roadmap-kicker">YOUR LEARNING ROADMAP</span><h3>Computer Science Academic Book</h3><p>Build your knowledge, one book at a time.</p><div className="roadmap-hero-meta"><span>◷ &nbsp;By 29 Dec 2028</span><span>⚑ &nbsp;{academicStages.length} stages</span><span>▤ &nbsp;{academicBooks.length} books</span><span>✓ &nbsp;{chapters.length} chapters</span></div></div><div className="roadmap-hero-progress" aria-label={`${percent(completed, chapters.length)}% complete`}><strong>{percent(completed, chapters.length)}%</strong><span>{completed} / {chapters.length} completed</span></div></div>
     {error && <p className="error" role="alert">Could not sync your progress: {error}</p>}
-    <div className="academic-workspace">
-      <div className="academic-navigator" role="navigation" aria-label="Book roadmap navigation">
-        <div className="academic-nav-heading"><span className="academic-eyebrow">YOUR LIBRARY</span><h4>Explore the stages</h4><p>Select a book to get started.</p></div>
-        <div className="academic-stage-list">{academicStages.map((stage, index) => {
-          const stageBlocks = blocks.filter(block => block.stageIndex === index);
-          const expanded = stageIndex === index;
-          return <div className={`academic-nav-stage ${expanded ? 'is-open' : ''}`} key={stage.title}>
-            <button className="academic-stage-toggle" type="button" aria-expanded={expanded} onClick={() => setStageIndex(expanded ? -1 : index)}><span className="academic-number">{String(index + 1).padStart(2, '0')}</span><span className="academic-stage-title">{stage.title}<small>{stageBlocks.length} books</small></span><Chevron/></button>
-            {expanded && <div className="academic-nav-books">{stageBlocks.map(block => { const item = academicBooks.find(b => b.id === block.bookId)!; const active = selectedKey === `${index}:${item.id}`; return <button className={`academic-nav-book ${active ? 'is-active' : ''}`} type="button" key={`${index}-${item.id}`} aria-current={active ? 'true' : undefined} onClick={() => chooseBook(index, item.id)}><span className="academic-nav-book-icon" aria-hidden="true">▤</span><span><strong>{item.title}</strong><small>By {formatDate(block.deadline)}</small></span></button>; })}</div>}
-          </div>;
-        })}</div>
-      </div>
+    <div className="roadmap-heading roadmap-v2-heading"><div><span className="roadmap-kicker">YOUR PATH FORWARD</span><h3>Your stages</h3></div><span>{completed} of {chapters.length} completed</span></div>
+    <div className="roadmap-stages">{academicStages.map((stage, index) => {
+      const stageBlocks = blocks.filter(block => block.stageIndex === index);
+      const stageChapters = stageBlocks.flatMap(block => (academicSources.find(source => source.bookId === block.bookId)?.chapters ?? []).filter(chapter => belongsToBlock(block.bookId, index, chapter.number)).map(chapter => ({...chapter, bookId: block.bookId})));
+      const stageDone = stageChapters.filter(chapter => isDone(chapter.bookId, chapter.number)).length;
+      const stagePercent = percent(stageDone, stageChapters.length);
+      const expanded = stageIndex === index;
+      return <div className={`academic-stage-card ${expanded ? 'is-open' : ''}`} key={stage.title}>
+        <button type="button" className="academic-stage-header" aria-expanded={expanded} onClick={() => { if (expanded) setStageIndex(-1); else { setStageIndex(index); if (selection.stageIndex !== index && stageBlocks[0]) chooseBook(index, stageBlocks[0].bookId); } }}>
+          <span className="roadmap-stage-icon">{String(index + 1).padStart(2, '0')}</span><span className="roadmap-stage-title"><strong>{stage.title}</strong><small>{stageBlocks.length} books · {stageChapters.length} chapters</small></span><span className="roadmap-stage-progress"><b>{stagePercent}%</b><small>{stageDone} / {stageChapters.length} done</small></span><span className="roadmap-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button>
+        {expanded && <div className="academic-stage-content"><div className="roadmap-bar"><i style={{width:`${stagePercent}%`}}/></div><div className="academic-book-list" aria-label={`${stage.title} books`}>{stageBlocks.map(block => { const item = academicBooks.find(b => b.id === block.bookId)!; const active = selectedKey === `${index}:${item.id}`; return <button className={`academic-book-choice ${active ? 'is-active' : ''}`} type="button" key={`${index}-${item.id}`} aria-pressed={active} onClick={() => chooseBook(index, item.id)}><span className="academic-book-choice-icon" aria-hidden="true">▤</span><span><strong>{item.title}</strong><small>By {formatDate(block.deadline)}</small></span><span className="academic-book-choice-arrow" aria-hidden="true">›</span></button>; })}</div>
       <article className="academic-reader" key={selectedKey}>
         <header className="academic-reader-header"><div className="academic-book-icon" aria-hidden="true">▤</div><div><span className="academic-eyebrow">STAGE {String(selection.stageIndex + 1).padStart(2, '0')} · SELECTED BOOK</span><h3>{book.title}</h3><p>{book.author}</p></div></header>
         <div className="academic-book-meta"><span>◷ &nbsp;{formatDate(selection.start)} – {formatDate(selection.deadline)}</span><span>▤ &nbsp;{Math.max(0, plannedPages - pagesRead).toLocaleString()} planned pages remaining</span><span>✓ &nbsp;{bookDone} / {bookChapters.length} chapters</span></div>
@@ -91,6 +87,8 @@ export function AcademicRoadmap({ goalId }: { goalId: string }) {
           </section>
         </div>
       </article>
-    </div>
+        </div>}
+      </div>;
+    })}</div>
   </section>;
 }
