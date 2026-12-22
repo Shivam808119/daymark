@@ -10,6 +10,9 @@ describe('book editing', () => {
  it('opens an existing book for editing and saves its details without requiring a file', async () => {
   const host=document.createElement('div'); document.body.appendChild(host); const root=createRoot(host);
   await act(async()=>{ root.render(<Books/>); });
+  const menu=host.querySelector<HTMLButtonElement>('button[aria-label="Book options for Existing book"]'); expect(menu).not.toBeNull();
+  expect(host.querySelector('button[aria-label="Edit Existing book"]')).toBeNull();
+  await act(async()=>{menu!.click();});
   const button=host.querySelector<HTMLButtonElement>('button[aria-label="Edit Existing book"]'); expect(button).not.toBeNull();
   await act(async()=>{button!.click();});
   const form=host.querySelector<HTMLFormElement>('.book-edit-form'); expect(form).not.toBeNull();

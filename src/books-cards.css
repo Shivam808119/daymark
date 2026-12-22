@@ -1,0 +1,21 @@
+.book { position: relative; align-items: flex-start; }
+.book-category { padding-right: 42px; min-height: 34px; }
+.book h3 { line-height: 1.25; overflow-wrap: anywhere; }
+.book-menu { position: absolute; top: 18px; right: 18px; z-index: 2; }
+.book-menu-toggle {
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 8px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--brand);
+}
+.book-menu-toggle:hover, .book-menu-toggle[aria-expanded='true'] { background: var(--soft); border-color: var(--brand-2); }
+.book-menu-toggle svg { width: 19px; height: 19px; }
+.book-menu-panel {
+  position: absolute; right: 0; top: calc(100% + 7px); width: 154px; padding: 5px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 13px; box-shadow: var(--shadow);
+}
+.book-menu-panel button { display: block; width: 100%; padding: 10px 12px; text-align: left; background: transparent; border-radius: 8px; font-size: 14px; font-weight: 600; }
+.book-menu-panel button:hover { background: var(--surface-2); }
+.book-menu-panel .book-menu-delete { color: var(--danger); }
+.book-card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.book-card-actions .g-hint { padding: 9px 0; }
+.book-edit-form { clear: both; }
+@media (max-width: 480px) { .book-menu { top: 14px; right: 14px; } .book-category { padding-right: 36px; } }

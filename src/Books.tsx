@@ -4,6 +4,7 @@ import { isoToday } from './lib/planning';
 import type { BookNote, BookRow, Subject } from './lib/types';
 import { Title } from './ui';
 import { failure } from './util';
+import './books-cards.css';
 
 const COLORS = ['#2b6a4b', '#d97055', '#6a5acd', '#c08a2e', '#3a7ca5', '#a5486b', '#4b8a8a'];
 const SUGGEST = ['Maths', 'Physics', 'Chemistry', 'Computer Science', 'English', 'Novels'];
@@ -24,6 +25,7 @@ export function Books() {
   const [reader, setReader] = useState<{ book: BookRow; url: string } | null>(null);
   const [notesFor, setNotesFor] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -201,9 +203,18 @@ export function Books() {
           const nCount = notes.filter(n => n.book_id === b.id).length;
           return (
             <article className="book" key={b.id}>
+              <div className="book-menu">
+                <button type="button" className="book-menu-toggle" aria-label={`Book options for ${b.title}`} aria-expanded={menuFor === b.id} onClick={() => setMenuFor(menuFor === b.id ? null : b.id)}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+                </button>
+                {menuFor === b.id && <div className="book-menu-panel">
+                  <button type="button" aria-label={`Edit ${b.title}`} onClick={() => { setMsg(''); setEditing(b.id); setMenuFor(null); }}>Edit book</button>
+                  <button type="button" className="book-menu-delete" onClick={() => { setMenuFor(null); void del(b); }}>Delete book</button>
+                </div>}
+              </div>
               <div className="cover" style={{ background: s?.color ?? COLORS[i % COLORS.length] }}>{b.title.slice(0, 1).toUpperCase()}</div>
               <div className="b-body">
-                <div className="row"><span className="badge">{s?.name ?? 'No subject'}</span></div>
+                <div className="row book-category"><span className="badge">{s?.name ?? 'No subject'}</span></div>
                 <h3>{b.title}</h3>
                 <p>{b.author || 'Author unknown'}</p>
                 <select className="status" value={b.status} onChange={e => void update(b, { status: e.target.value })}>{STATUS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
@@ -211,11 +222,9 @@ export function Books() {
                   {b.total_pages ? <div className="meter"><i style={{ width: `${pct}%` }} /></div> : null}
                   <label>🔖 Page <input type="number" inputMode="numeric" min={0} max={b.total_pages ?? undefined} defaultValue={read} key={read} onBlur={e => { const v = Number(e.target.value) || 0; if (v !== read) void bookmark(b, v); }} />{b.total_pages ? ` / ${b.total_pages}` : ''}</label>
                 </div>
-                <div className="row" style={{ marginTop: 8 }}>
+                <div className="book-card-actions">
                   {b.file_path ? <button className="btn" onClick={() => void open(b)}>📖 Read</button> : <small className="g-hint">No file uploaded</small>}
                   <button className="chip" onClick={() => setNotesFor(b.id)}>📝 Notes ({nCount})</button>
-                  <button className="chip" aria-label={`Edit ${b.title}`} onClick={() => { setMsg(''); setEditing(editing === b.id ? null : b.id); }}>✎ Edit</button>
-                  <button className="plain" onClick={() => void del(b)}>Delete</button>
                 </div>
                 {editing === b.id && <form className="goal-form book-edit-form" style={{ marginTop: 16, padding: 16, border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface-2)' }} onSubmit={e => void editBook(e, b)}>
                   <h4>Edit book</h4>
