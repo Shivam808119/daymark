@@ -23,6 +23,7 @@ export function Books() {
   const [busy, setBusy] = useState(false);
   const [reader, setReader] = useState<{ book: BookRow; url: string } | null>(null);
   const [notesFor, setNotesFor] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -83,6 +84,32 @@ export function Books() {
   }
   async function update(b: BookRow, patch: Partial<BookRow>) {
     try { await updateOwned('books', b.id, patch); await load(); } catch (e) { setMsg(failure(e)); }
+  }
+  async function editBook(e: FormEvent<HTMLFormElement>, book: BookRow) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const file = data.get('file') as File | null;
+    const title = String(data.get('title') ?? '').trim();
+    const pages = Number(data.get('pages')) || null;
+    if (!title) { setMsg('Please enter a book name.'); return; }
+    if (pages && pages < (book.pages_read ?? 0)) { setMsg('Total pages cannot be less than your saved bookmark.'); return; }
+    if (file && file.size > MAX_MB * 1024 * 1024) { setMsg(`That file is larger than ${MAX_MB} MB.`); return; }
+    setBusy(true);
+    let newPath: string | null = null;
+    try {
+      if (file && file.size > 0) newPath = await uploadBookFile(file);
+      await updateOwned('books', book.id, {
+        title, author: String(data.get('author') ?? '').trim() || null,
+        subject_id: String(data.get('subject') ?? '') || null, total_pages: pages,
+        ...(newPath && file ? { file_path: newPath, file_name: file.name, file_type: file.type || file.name.split('.').pop() || null } : {}),
+      });
+      setEditing(null);
+      await load();
+    } catch (err) {
+      if (newPath) void removeBookFile(newPath).catch(() => undefined);
+      setMsg(failure(err));
+    } finally { setBusy(false); }
   }
   /** Save the page you are on (bookmark) and log the pages read today. */
   async function bookmark(b: BookRow, page: number) {
@@ -187,8 +214,18 @@ export function Books() {
                 <div className="row" style={{ marginTop: 8 }}>
                   {b.file_path ? <button className="btn" onClick={() => void open(b)}>📖 Read</button> : <small className="g-hint">No file uploaded</small>}
                   <button className="chip" onClick={() => setNotesFor(b.id)}>📝 Notes ({nCount})</button>
+                  <button className="chip" aria-label={`Edit ${b.title}`} onClick={() => { setMsg(''); setEditing(editing === b.id ? null : b.id); }}>✎ Edit</button>
                   <button className="plain" onClick={() => void del(b)}>Delete</button>
                 </div>
+                {editing === b.id && <form className="goal-form book-edit-form" style={{ marginTop: 16, padding: 16, border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface-2)' }} onSubmit={e => void editBook(e, b)}>
+                  <h4>Edit book</h4>
+                  <label>Book name<input name="title" defaultValue={b.title} required maxLength={250} /></label>
+                  <label>Author<input name="author" defaultValue={b.author ?? ''} /></label>
+                  <label>Subject<select name="subject" defaultValue={b.subject_id ?? ''}><option value="">No subject</option>{subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></label>
+                  <label>Total pages (optional)<input name="pages" type="number" inputMode="numeric" min={1} defaultValue={b.total_pages ?? ''} /></label>
+                  <label className="filefld">{b.file_path ? `Replace file (current: ${b.file_name ?? 'uploaded file'})` : 'Upload a book file'} · up to {MAX_MB} MB<input name="file" type="file" accept=".pdf,.txt,.md,.epub,.doc,.docx,image/*" /></label>
+                  <div className="row"><button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button><button type="button" className="chip" disabled={busy} onClick={() => setEditing(null)}>Cancel</button></div>
+                </form>}
               </div>
             </article>
           );
