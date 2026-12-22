@@ -962,3 +962,9 @@ u.flag { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; bord
 .schedule-block.break { grid-template-columns: 21px minmax(105px,150px) minmax(0,1fr); cursor: default; color: var(--muted); }
 .schedule-block.break .schedule-time { grid-column: 2; }
 .schedule-block.college { border: 1px solid var(--line); border-left: 5px solid var(--brand); background: var(--surface-2); border-radius: 12px; margin: 6px 0; padding-left: 12px; }
+
+/* Quiet breathing space between study sessions. */
+.schedule-block.break { opacity: 1; margin: 8px 0; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface-2); color: var(--muted); }
+.schedule-block.break::before { content: '☕'; grid-column: 1; text-align: center; font-size: 14px; }
+.schedule-block.break .schedule-time { grid-column: 2; font-weight: 600; }
+.schedule-block.break .schedule-name { font-size: 13px; font-weight: 600; }
