@@ -161,11 +161,11 @@ function Today({ startDate, onGo, userName, isPersonalAccount }: { startDate: st
     <div className="streak-card"><span className="streak-flame" aria-hidden="true">✦</span><div><small>YOUR CONSISTENCY</small><strong>{streak} <span>day{streak === 1 ? '' : 's'} in a row</span></strong><p>{streak ? 'Keep showing up for yourself.' : 'Make today the start of something great.'}</p></div><span className="streak-end">ONE DAY AT A TIME ↗</span></div>
     {isPersonalAccount && <section className="year-path countdown-card" aria-label="Your 2027 focus"><div className="countdown-number"><strong>{daysRemaining < 0 ? '✓' : daysRemaining}</strong><span>{daysRemaining < 0 ? 'MILESTONE PASSED' : `${daysRemaining === 1 ? 'DAY' : 'DAYS'} LEFT`}</span></div><div className="countdown-content"><p className="kicker">YOUR JOURNEY · 31 DECEMBER 2027</p><h2>{daysRemaining < 0 ? 'Your next chapter starts here.' : daysRemaining === 0 ? 'Today is your milestone.' : 'Make today count.'}</h2><p>Choose one meaningful step. Study, build, connect and make room to rest.</p><div className="journey-progress"><div className="journey-stats"><span>{journeyDays} days planned</span><span>{today < '2026-12-16' ? 'Not started' : `Day ${Math.min(elapsedDays + 1, journeyDays)} of ${journeyDays}`}</span><span>{today > '2027-12-31' ? journeyDays : elapsedDays} days passed</span></div><div className="journey-track" role="progressbar" aria-label="Time elapsed in your journey" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(journeyProgress)}><span style={{width: `${journeyProgress}%`}} /></div><div className="journey-dates"><span>16 DEC 2026</span><span>TODAY · {shortDate(today)}</span><span>31 DEC 2027</span></div></div><button className="countdown-link" type="button" onClick={() => onGo('goals')}>See my goals <span aria-hidden="true">↗</span></button></div></section>}
     <div className="strip">{week.map(d => <button key={d} className={`day ${d === date ? 'on' : ''}`} onClick={() => setDate(d)}><small>{parse(d).toLocaleDateString(undefined, { weekday: 'short' })}</small><b>{parse(d).getDate()}</b>{activity.has(d) && <i aria-label="Activity recorded"/>}</button>)}</div>
-    {date < today && <p>{date === shift(today, -1) ? 'You can update yesterday’s priorities, timetable and journal. Nutrition is read-only.' : 'This day is read-only. You can edit yesterday and today.'}</p>}
-    <fieldset disabled={date < shift(today, -1) || (isPersonalAccount && date < '2026-12-09')} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+    {date < today && <p>{date === shift(today, -1) ? 'You can update this day’s priorities, timetable and journal. Nutrition is read-only.' : 'You can update this day’s timetable and journal. Nutrition is read-only.'}</p>}
+    <fieldset style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
     <Schedule date={date} isPersonalAccount={isPersonalAccount}/>
     </fieldset>
-    <fieldset disabled={date < shift(today, -1) || (isPersonalAccount && date < '2026-12-09')} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+    <fieldset style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
     <DailyReflection date={date} onSaved={() => undefined}/>
     </fieldset>
     <fieldset disabled={date < today || (isPersonalAccount && date < '2026-12-09')} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
@@ -281,7 +281,6 @@ function DailyReflection({ date, onSaved }: { date: string; onSaved: () => void 
   }, [date]);
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (date < shift(isoToday(), -1)) { setMessage('Only today and yesterday can be edited.'); return; }
     try { await saveReflection({ entry_date: date, daily_target: form.target, completed: form.done, learned: form.learned, improve_tomorrow: form.next }); setMessage('Reflection saved ✓'); window.dispatchEvent(new Event('daymark-schedule-changed')); onSaved(); }
     catch (err) { setMessage(failure(err)); }
   }
